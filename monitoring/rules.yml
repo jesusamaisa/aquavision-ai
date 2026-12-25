@@ -1,0 +1,19 @@
+groups:
+  - name: input
+    rules:
+      # Median brightness of the training images lies between 99 and 150 (1st to 99th percentile).
+      - alert: UnusualImageBrightness
+        expr: >-
+          (histogram_quantile(0.5, sum by (le) (rate(aquavision_image_brightness_bucket[10m]))) < 95)
+          or
+          (histogram_quantile(0.5, sum by (le) (rate(aquavision_image_brightness_bucket[10m]))) > 155)
+        for: 5m
+        annotations:
+          summary: Images are darker or brighter than anything the model was trained on.
+  - name: service
+    rules:
+      - alert: ServiceDown
+        expr: up{job="aquavision"} == 0
+        for: 1m
+        annotations:
+          summary: Prometheus cannot reach the API.
