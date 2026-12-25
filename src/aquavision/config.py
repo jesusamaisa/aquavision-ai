@@ -20,7 +20,7 @@ class Settings(BaseSettings):
 
     model_config = SettingsConfigDict(env_prefix="AQUAVISION_", env_file=".env", extra="ignore")
 
-    model_path: Path = WEIGHTS / "detector.onnx"
+    model_path: Path = ROOT / "models" / "detector.onnx"
     storage_dir: Path = ROOT / "data" / "service"
     enhancer: str = "none"
     threads: int = 0
