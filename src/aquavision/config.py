@@ -13,6 +13,9 @@ SPLIT_FILE = ROOT / "configs" / "split.json"
 
 # MOTChallenge class ids start at 1; everything after loading uses the position in this tuple.
 CLASSES = ("fish", "crab", "shrimp", "starfish", "small_fish", "jellyfish")
+# Classes with at least five different animals in the test videos. The test set shows one shrimp and
+# three jellyfish, so their scores describe single animals rather than a class.
+CORE_CLASSES = ("fish", "crab", "starfish", "small_fish")
 
 
 class Settings(BaseSettings):
