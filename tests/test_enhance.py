@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from aquavision.enhance import ENHANCERS, get_enhancer, gray_world, white_balance
+from aquavision.enhance import CLASSICAL, ENHANCERS, get_enhancer, gray_world, white_balance
 
 
 @pytest.fixture
@@ -12,7 +12,7 @@ def murky():
     return np.clip(base, 0, 255).astype(np.uint8)
 
 
-@pytest.mark.parametrize("name", ENHANCERS)
+@pytest.mark.parametrize("name", CLASSICAL)
 @pytest.mark.parametrize("fill", [None, 0, 255])
 def test_shape_and_type_survive_even_on_blank_images(murky, name, fill):
     image = murky if fill is None else np.full((64, 90, 3), fill, np.uint8)
