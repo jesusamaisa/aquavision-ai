@@ -1,15 +1,32 @@
-"""Classical underwater image enhancement methods.
+"""Underwater image enhancement: five classical methods and one learned one.
 
 Every method takes and returns an ``uint8`` BGR image of the same size, so any of them can be
 placed in front of the detector without touching the rest of the pipeline.
 """
 
 from collections.abc import Callable
+from functools import lru_cache
 
 import cv2
 import numpy as np
+import onnxruntime as ort
+
+from aquavision.config import WEIGHTS
 
 Enhancer = Callable[[np.ndarray], np.ndarray]
+
+# Training images and served images are both reduced to this width before enhancement. Filters such
+# as CLAHE depend on the resolution, so a different order would create a training/serving mismatch.
+WORKING_WIDTH = 960
+
+
+def to_working_size(image: np.ndarray) -> np.ndarray:
+    """Reduce wide images to ``WORKING_WIDTH``; smaller images are left alone."""
+    height, width = image.shape[:2]
+    if width <= WORKING_WIDTH:
+        return image
+    size = (WORKING_WIDTH, round(height * WORKING_WIDTH / width))
+    return cv2.resize(image, size, interpolation=cv2.INTER_AREA)
 
 
 def identity(image: np.ndarray) -> np.ndarray:
@@ -77,6 +94,32 @@ def retinex(image: np.ndarray, sigmas: tuple[float, ...] = (15, 80, 250)) -> np.
     return np.clip(stretched * 255.0, 0, 255).astype(np.uint8)
 
 
+@lru_cache(maxsize=1)
+def _funie_session() -> ort.InferenceSession:
+    path = WEIGHTS / "funie_gan.onnx"
+    if not path.exists():
+        raise FileNotFoundError(f"{path} is missing; run `aquavision export-funie` first")
+    return ort.InferenceSession(str(path), providers=["CPUExecutionProvider"])
+
+
+def funie_input(image: np.ndarray) -> np.ndarray:
+    """Prepare a BGR image for the generator: RGB in ``[-1, 1]``, both sides multiples of 32."""
+    resized = cv2.resize(image, (960, 544), interpolation=cv2.INTER_LINEAR)
+    return cv2.dnn.blobFromImage(resized, 1 / 127.5, mean=(127.5,) * 3, swapRB=True)
+
+
+def funie_output(output: np.ndarray, height: int, width: int) -> np.ndarray:
+    """Turn one generator output back into a BGR image of the requested size."""
+    enhanced = np.clip((output.transpose(1, 2, 0)[:, :, ::-1] + 1) * 127.5, 0, 255)
+    return cv2.resize(enhanced.astype(np.uint8), (width, height), interpolation=cv2.INTER_LINEAR)
+
+
+def funie_gan(image: np.ndarray) -> np.ndarray:
+    """Enhance with the pretrained FUnIE-GAN generator (Islam et al., 2020)."""
+    output = _funie_session().run(None, {"image": funie_input(image)})[0][0]
+    return funie_output(output, *image.shape[:2])
+
+
 ENHANCERS: dict[str, Enhancer] = {
     "none": identity,
     "gray_world": gray_world,
@@ -84,7 +127,9 @@ ENHANCERS: dict[str, Enhancer] = {
     "clahe": clahe,
     "gamma": gamma,
     "retinex": retinex,
+    "funie_gan": funie_gan,
 }
+CLASSICAL = ("none", "gray_world", "white_balance", "clahe", "gamma", "retinex")
 
 
 def get_enhancer(name: str) -> Enhancer:
