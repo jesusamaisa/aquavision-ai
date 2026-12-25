@@ -14,7 +14,7 @@ import numpy as np
 from aquavision.config import CLASSES, RAW, REPORTS, WEIGHTS
 from aquavision.dataset import Sequence, load_sequences, sampled_frames
 from aquavision.enhance import ENHANCERS, to_working_size
-from aquavision.evaluate import DetectionResult, collect_truth, evaluate_detections
+from aquavision.evaluate import SCORES, DetectionResult, collect_truth, evaluate_detections
 from aquavision.tracker import TrackerConfig
 from aquavision.train import STRIDE, load_split, predict_torch
 
@@ -72,22 +72,18 @@ def detection_report() -> None:
             continue
         validation, test = _score(e.name, "val", e.variant), _score(e.name, "test", e.variant)
         draws[e.name] = test.bootstrap(groups)
+        # Both models are scored on the same resampled sessions, so shared difficulty cancels out.
+        gap = draws[e.name] - draws["yolo11n"]
         rows[e.name] = {
             "variant": e.variant,
             "seed": e.seed,
             "leaky": e.leaky,
             "val": validation.summary,
             "test": test.summary,
-            "test_map50_interval": _interval(draws[e.name][:, 0]),
-            "test_map50_95_interval": _interval(draws[e.name][:, 1]),
+            "test_interval": dict(zip(SCORES, map(_interval, draws[e.name].T), strict=True)),
+            "minus_baseline_interval": dict(zip(SCORES, map(_interval, gap.T), strict=True)),
             "test_per_class": test.per_class,
             "training_minutes": json.loads((WEIGHTS / f"{e.name}.json").read_text())["minutes"],
-        }
-        # Both models are scored on the same resampled sessions, so shared difficulty cancels out.
-        gap = draws[e.name] - draws["yolo11n"]
-        rows[e.name]["test_map50_95_minus_baseline"] = {
-            "difference": test.summary["map50_95"] - rows["yolo11n"]["test"]["map50_95"],
-            "interval": _interval(gap[:, 1]),
         }
     save("detection", rows)
 
@@ -124,7 +120,12 @@ def _track(task: tuple) -> tuple:
 def tracking_report(model: str) -> None:
     """Choose tracker settings on validation videos and score them once on the test videos."""
     from aquavision.detector import Detector
-    from aquavision.tracking_eval import detect_sequence, score_tracks, true_counts
+    from aquavision.tracking_eval import (
+        detect_sequence,
+        reference_tracks,
+        score_tracks,
+        true_counts,
+    )
 
     detector = Detector(WEIGHTS / f"{model}.onnx")
     found = {
@@ -172,6 +173,10 @@ def tracking_report(model: str) -> None:
             }
             default, _ = run(pool, "test", replace(TrackerConfig(), two_stage=two_stage))
             report[label]["test_with_default_settings"] = default
+        reference = {
+            n: (s.ground_truth, reference_tracks(d), len(d)) for n, (s, d) in found["test"].items()
+        }
+        report["ultralytics_bytetrack"] = {"test_with_default_settings": score_tracks(reference)}
     report["annotated"] = dict(zip(CLASSES, sum(truth.values()).tolist(), strict=True))
     save("tracking", report)
 
