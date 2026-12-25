@@ -1,0 +1,596 @@
+{
+  "session_gap_minutes": 30.0,
+  "original_videos": 89,
+  "original_videos_in_several_splits": 89,
+  "background_match_accuracy": 0.904,
+  "sequences": {
+    "brackishMOT-01": {
+      "recording": "2019-02-22_22-31-28to2019-02-22_22-31-38_1",
+      "session": "2019-02-22_22-11",
+      "split": "train",
+      "official_split": "train"
+    },
+    "brackishMOT-02": {
+      "recording": "2019-02-22_22-32-01to2019-02-22_22-32-15_1",
+      "session": "2019-02-22_22-11",
+      "split": "train",
+      "official_split": "train"
+    },
+    "brackishMOT-03": {
+      "recording": "2019-03-06_22-01-00to2019-03-06_22-01-09_1",
+      "session": "2019-03-06_22-00",
+      "split": "train",
+      "official_split": "test"
+    },
+    "brackishMOT-04": {
+      "recording": "2019-03-06_22-11-06to2019-03-06_22-11-17_1",
+      "session": "2019-03-06_22-00",
+      "split": "train",
+      "official_split": "train"
+    },
+    "brackishMOT-05": {
+      "recording": "2019-03-06_22-12-29to2019-03-06_22-12-37_1",
+      "session": "2019-03-06_22-00",
+      "split": "train",
+      "official_split": "train"
+    },
+    "brackishMOT-06": {
+      "recording": "2019-03-19_11-41-37to2019-03-19_11-41-47_1",
+      "session": "2019-03-19_11-41",
+      "split": "train",
+      "official_split": "train"
+    },
+    "brackishMOT-07": {
+      "recording": "2019-03-19_11-42-13to2019-03-19_11-42-21_1",
+      "session": "2019-03-19_11-41",
+      "split": "train",
+      "official_split": "train"
+    },
+    "brackishMOT-08": {
+      "recording": "2019-03-19_13-33-15to2019-03-19_13-33-25_1",
+      "session": "2019-03-19_13-33",
+      "split": "train",
+      "official_split": "train"
+    },
+    "brackishMOT-09": {
+      "recording": "2019-03-19_19-56-16to2019-03-19_19-56-24_1",
+      "session": "2019-03-19_19-30",
+      "split": "train",
+      "official_split": "train"
+    },
+    "brackishMOT-10": {
+      "recording": "2019-03-19_20-53-30to2019-03-19_20-53-39_1",
+      "session": "2019-03-19_20-53",
+      "split": "train",
+      "official_split": "test"
+    },
+    "brackishMOT-11": {
+      "recording": "2019-03-20_20-08-39to2019-03-20_20-08-48_1",
+      "session": "2019-03-20_20-08",
+      "split": "train",
+      "official_split": "train"
+    },
+    "brackishMOT-12": {
+      "recording": "2019-03-20_20-18-49to2019-03-20_20-18-57_1",
+      "session": "2019-03-20_20-08",
+      "split": "train",
+      "official_split": "train"
+    },
+    "brackishMOT-13": {
+      "recording": "2019-03-21_00-14-36to2019-03-21_00-14-49_1",
+      "session": "2019-03-20_23-30",
+      "split": "val",
+      "official_split": "train"
+    },
+    "brackishMOT-14": {
+      "recording": "2019-03-21_04-10-54to2019-03-21_04-11-06_1",
+      "session": "2019-03-21_04-10",
+      "split": "train",
+      "official_split": "test"
+    },
+    "brackishMOT-15": {
+      "recording": "2019-03-21_04-11-22to2019-03-21_04-11-31_1",
+      "session": "2019-03-21_04-10",
+      "split": "train",
+      "official_split": "train"
+    },
+    "brackishMOT-16": {
+      "recording": "2019-03-21_07-08-28to2019-03-21_07-08-35_1",
+      "session": "2019-03-21_07-08",
+      "split": "train",
+      "official_split": "train"
+    },
+    "brackishMOT-17": {
+      "recording": "2019-03-21_07-40-40to2019-03-21_07-40-50_1",
+      "session": "2019-03-21_07-40",
+      "split": "test",
+      "official_split": "test"
+    },
+    "brackishMOT-18": {
+      "recording": "2019-02-20_19-18-56to2019-02-20_19-19-06_1",
+      "session": "2019-02-20_19-01",
+      "split": "test",
+      "official_split": "train"
+    },
+    "brackishMOT-19": {
+      "recording": "2019-02-20_19-19-23to2019-02-20_19-19-40_1",
+      "session": "2019-02-20_19-01",
+      "split": "test",
+      "official_split": "train"
+    },
+    "brackishMOT-20": {
+      "recording": "2019-02-20_19-23-53to2019-02-20_19-24-12_1",
+      "session": "2019-02-20_19-01",
+      "split": "test",
+      "official_split": "train"
+    },
+    "brackishMOT-21": {
+      "recording": "2019-02-20_19-43-37to2019-02-20_19-43-46_1",
+      "session": "2019-02-20_19-01",
+      "split": "test",
+      "official_split": "train"
+    },
+    "brackishMOT-22": {
+      "recording": "2019-02-22_22-11-57to2019-02-22_22-12-10_1",
+      "session": "2019-02-22_22-11",
+      "split": "train",
+      "official_split": "train"
+    },
+    "brackishMOT-23": {
+      "recording": "2019-02-22_22-19-45to2019-02-22_22-19-53_1",
+      "session": "2019-02-22_22-11",
+      "split": "train",
+      "official_split": "test"
+    },
+    "brackishMOT-24": {
+      "recording": "2019-02-22_22-21-06to2019-02-22_22-21-16_1",
+      "session": "2019-02-22_22-11",
+      "split": "train",
+      "official_split": "train"
+    },
+    "brackishMOT-25": {
+      "recording": "2019-02-22_22-21-31to2019-02-22_22-21-44_1",
+      "session": "2019-02-22_22-11",
+      "split": "train",
+      "official_split": "train"
+    },
+    "brackishMOT-26": {
+      "recording": "2019-02-22_22-22-06to2019-02-22_22-22-14_1",
+      "session": "2019-02-22_22-11",
+      "split": "train",
+      "official_split": "test"
+    },
+    "brackishMOT-27": {
+      "recording": "2019-02-22_22-22-16to2019-02-22_22-22-27_1",
+      "session": "2019-02-22_22-11",
+      "split": "train",
+      "official_split": "train"
+    },
+    "brackishMOT-28": {
+      "recording": "2019-02-22_23-27-24to2019-02-22_23-27-39_1",
+      "session": "2019-02-22_23-27",
+      "split": "train",
+      "official_split": "train"
+    },
+    "brackishMOT-29": {
+      "recording": "2019-02-22_23-28-21to2019-02-22_23-28-34_1",
+      "session": "2019-02-22_23-27",
+      "split": "train",
+      "official_split": "train"
+    },
+    "brackishMOT-30": {
+      "recording": "2019-02-22_23-58-37to2019-02-22_23-58-49_1",
+      "session": "2019-02-22_23-58",
+      "split": "train",
+      "official_split": "train"
+    },
+    "brackishMOT-31": {
+      "recording": "2019-03-06_22-03-36to2019-03-06_22-04-08_1",
+      "session": "2019-03-06_22-00",
+      "split": "train",
+      "official_split": "train"
+    },
+    "brackishMOT-32": {
+      "recording": "2019-03-06_22-04-39to2019-03-06_22-04-49_1",
+      "session": "2019-03-06_22-00",
+      "split": "train",
+      "official_split": "train"
+    },
+    "brackishMOT-33": {
+      "recording": "2019-03-06_22-27-01to2019-03-06_22-27-14_1",
+      "session": "2019-03-06_22-00",
+      "split": "train",
+      "official_split": "test"
+    },
+    "brackishMOT-34": {
+      "recording": "2019-03-07_08-57-30to2019-03-07_08-57-40_1",
+      "session": "2019-03-07_08-57",
+      "split": "train",
+      "official_split": "test"
+    },
+    "brackishMOT-35": {
+      "recording": "2019-03-19_11-42-56to2019-03-19_11-43-14_1",
+      "session": "2019-03-19_11-41",
+      "split": "train",
+      "official_split": "train"
+    },
+    "brackishMOT-36": {
+      "recording": "2019-03-19_14-02-47to2019-03-19_14-03-00_1",
+      "session": "2019-03-19_13-33",
+      "split": "train",
+      "official_split": "test"
+    },
+    "brackishMOT-37": {
+      "recording": "2019-03-19_14-30-38to2019-03-19_14-30-50_1",
+      "session": "2019-03-19_13-33",
+      "split": "train",
+      "official_split": "train"
+    },
+    "brackishMOT-38": {
+      "recording": "2019-03-19_18-26-35to2019-03-19_18-26-46_1",
+      "session": "2019-03-19_18-01",
+      "split": "val",
+      "official_split": "train"
+    },
+    "brackishMOT-39": {
+      "recording": "2019-03-19_19-30-33to2019-03-19_19-30-45_1",
+      "session": "2019-03-19_19-30",
+      "split": "train",
+      "official_split": "train"
+    },
+    "brackishMOT-40": {
+      "recording": "2019-03-20_23-30-18to2019-03-20_23-30-28_1",
+      "session": "2019-03-20_23-30",
+      "split": "val",
+      "official_split": "train"
+    },
+    "brackishMOT-41": {
+      "recording": "2019-03-20_23-53-40to2019-03-20_23-53-56_1",
+      "session": "2019-03-20_23-30",
+      "split": "val",
+      "official_split": "train"
+    },
+    "brackishMOT-42": {
+      "recording": "2019-03-20_23-54-24to2019-03-20_23-54-35_1",
+      "session": "2019-03-20_23-30",
+      "split": "val",
+      "official_split": "train"
+    },
+    "brackishMOT-43": {
+      "recording": "2019-03-21_03-21-54to2019-03-21_03-22-09_1",
+      "session": "2019-03-21_03-21",
+      "split": "train",
+      "official_split": "train"
+    },
+    "brackishMOT-44": {
+      "recording": "2019-03-21_03-22-18to2019-03-21_03-22-29_1",
+      "session": "2019-03-21_03-21",
+      "split": "train",
+      "official_split": "train"
+    },
+    "brackishMOT-45": {
+      "recording": "2019-03-21_03-26-50to2019-03-21_03-27-04_1",
+      "session": "2019-03-21_03-21",
+      "split": "train",
+      "official_split": "train"
+    },
+    "brackishMOT-46": {
+      "recording": "2019-03-21_03-27-02to2019-03-21_03-27-17_1",
+      "session": "2019-03-21_03-21",
+      "split": "train",
+      "official_split": "train"
+    },
+    "brackishMOT-47": {
+      "recording": "2019-02-21_06-52-16to2019-02-21_06-52-34_1",
+      "session": "2019-02-21_06-36",
+      "split": "test",
+      "official_split": "train"
+    },
+    "brackishMOT-48": {
+      "recording": "2019-02-21_06-52-52to2019-02-21_06-53-01_1",
+      "session": "2019-02-21_06-36",
+      "split": "test",
+      "official_split": "train"
+    },
+    "brackishMOT-49": {
+      "recording": "2019-02-21_06-55-09to2019-02-21_06-55-16_1",
+      "session": "2019-02-21_06-36",
+      "split": "test",
+      "official_split": "train"
+    },
+    "brackishMOT-50": {
+      "recording": "2019-02-21_06-56-08to2019-02-21_06-56-28_1",
+      "session": "2019-02-21_06-36",
+      "split": "test",
+      "official_split": "test"
+    },
+    "brackishMOT-51": {
+      "recording": "2019-03-19_17-01-06to2019-03-19_17-01-19_1",
+      "session": "2019-03-19_17-01",
+      "split": "train",
+      "official_split": "train"
+    },
+    "brackishMOT-52": {
+      "recording": "2019-03-19_17-01-23to2019-03-19_17-01-32_1",
+      "session": "2019-03-19_17-01",
+      "split": "train",
+      "official_split": "train"
+    },
+    "brackishMOT-53": {
+      "recording": "2019-03-19_17-02-04to2019-03-19_17-02-12_1",
+      "session": "2019-03-19_17-01",
+      "split": "train",
+      "official_split": "train"
+    },
+    "brackishMOT-54": {
+      "recording": "2019-03-19_17-07-53to2019-03-19_17-08-34_1",
+      "session": "2019-03-19_17-01",
+      "split": "train",
+      "official_split": "train"
+    },
+    "brackishMOT-55": {
+      "recording": "2019-03-19_18-01-56to2019-03-19_18-02-13_1",
+      "session": "2019-03-19_18-01",
+      "split": "val",
+      "official_split": "test"
+    },
+    "brackishMOT-56": {
+      "recording": "2019-02-20_19-01-02to2019-02-20_19-01-13_1",
+      "session": "2019-02-20_19-01",
+      "split": "test",
+      "official_split": "test"
+    },
+    "brackishMOT-57": {
+      "recording": "2019-02-20_19-40-26to2019-02-20_19-40-35_1",
+      "session": "2019-02-20_19-01",
+      "split": "test",
+      "official_split": "train"
+    },
+    "brackishMOT-58": {
+      "recording": "2019-02-21_06-36-31to2019-02-21_06-36-39_1",
+      "session": "2019-02-21_06-36",
+      "split": "test",
+      "official_split": "train"
+    },
+    "brackishMOT-59": {
+      "recording": "2019-02-21_06-50-24to2019-02-21_06-50-40_1",
+      "session": "2019-02-21_06-36",
+      "split": "test",
+      "official_split": "train"
+    },
+    "brackishMOT-60": {
+      "recording": "2019-02-21_06-50-54to2019-02-21_06-51-01_1",
+      "session": "2019-02-21_06-36",
+      "split": "test",
+      "official_split": "train"
+    },
+    "brackishMOT-61": {
+      "recording": "2019-02-22_22-18-13to2019-02-22_22-18-20_1",
+      "session": "2019-02-22_22-11",
+      "split": "train",
+      "official_split": "train"
+    },
+    "brackishMOT-62": {
+      "recording": "2019-02-26_00-44-33to2019-02-26_00-44-47_1",
+      "session": "2019-02-26_00-44",
+      "split": "train",
+      "official_split": "train"
+    },
+    "brackishMOT-63": {
+      "recording": "2019-03-06_22-00-43to2019-03-06_22-00-51_1",
+      "session": "2019-03-06_22-00",
+      "split": "train",
+      "official_split": "train"
+    },
+    "brackishMOT-64": {
+      "recording": "2019-03-06_22-01-44to2019-03-06_22-01-52_1",
+      "session": "2019-03-06_22-00",
+      "split": "train",
+      "official_split": "train"
+    },
+    "brackishMOT-65": {
+      "recording": "2019-03-06_22-16-56to2019-03-06_22-17-10_1",
+      "session": "2019-03-06_22-00",
+      "split": "train",
+      "official_split": "train"
+    },
+    "brackishMOT-66": {
+      "recording": "2019-03-06_22-24-20to2019-03-06_22-24-31_1",
+      "session": "2019-03-06_22-00",
+      "split": "train",
+      "official_split": "train"
+    },
+    "brackishMOT-67": {
+      "recording": "2019-03-06_22-46-20to2019-03-06_22-46-32_1",
+      "session": "2019-03-06_22-00",
+      "split": "train",
+      "official_split": "test"
+    },
+    "brackishMOT-68": {
+      "recording": "2019-03-19_15-42-11to2019-03-19_15-42-25_1",
+      "session": "2019-03-19_15-42",
+      "split": "train",
+      "official_split": "train"
+    },
+    "brackishMOT-69": {
+      "recording": "2019-03-19_17-02-30to2019-03-19_17-02-42_1",
+      "session": "2019-03-19_17-01",
+      "split": "train",
+      "official_split": "train"
+    },
+    "brackishMOT-70": {
+      "recording": "2019-03-19_18-15-37to2019-03-19_18-15-45_1",
+      "session": "2019-03-19_18-01",
+      "split": "val",
+      "official_split": "train"
+    },
+    "brackishMOT-71": {
+      "recording": "2019-03-20_23-43-34to2019-03-20_23-43-42_1",
+      "session": "2019-03-20_23-30",
+      "split": "val",
+      "official_split": "train"
+    },
+    "brackishMOT-72": {
+      "recording": "2019-03-20_23-44-38to2019-03-20_23-44-46_1",
+      "session": "2019-03-20_23-30",
+      "split": "val",
+      "official_split": "train"
+    },
+    "brackishMOT-73": {
+      "recording": "2019-03-21_00-26-58to2019-03-21_00-27-06_1",
+      "session": "2019-03-20_23-30",
+      "split": "val",
+      "official_split": "train"
+    },
+    "brackishMOT-74": {
+      "recording": "2019-03-21_00-29-09to2019-03-21_00-29-17_1",
+      "session": "2019-03-20_23-30",
+      "split": "val",
+      "official_split": "test"
+    },
+    "brackishMOT-75": {
+      "recording": "2019-03-21_01-41-04to2019-03-21_01-41-16_1",
+      "session": "2019-03-21_01-41",
+      "split": "val",
+      "official_split": "train"
+    },
+    "brackishMOT-76": {
+      "recording": "2019-03-21_05-01-24to2019-03-21_05-01-31_1",
+      "session": "2019-03-21_05-01",
+      "split": "val",
+      "official_split": "train"
+    },
+    "brackishMOT-77": {
+      "recording": "2019-03-25_23-17-56to2019-03-25_23-18-04_1",
+      "session": "2019-03-25_23-17",
+      "split": "train",
+      "official_split": "train"
+    },
+    "brackishMOT-78": {
+      "recording": "2019-03-19_22-56-30to2019-03-19_22-56-38_1",
+      "session": "2019-03-19_22-56",
+      "split": "train",
+      "official_split": "train"
+    },
+    "brackishMOT-79": {
+      "recording": "2019-03-20_02-06-34to2019-03-20_02-06-42_1",
+      "session": "2019-03-20_02-06",
+      "split": "train",
+      "official_split": "train"
+    },
+    "brackishMOT-80": {
+      "recording": "2019-03-20_03-33-35to2019-03-20_03-33-42_1",
+      "session": "2019-03-20_03-33",
+      "split": "test",
+      "official_split": "train"
+    },
+    "brackishMOT-81": {
+      "recording": "2019-03-20_05-40-25to2019-03-20_05-40-33_1",
+      "session": "2019-03-20_05-40",
+      "split": "train",
+      "official_split": "train"
+    },
+    "brackishMOT-82": {
+      "recording": "2019-03-20_06-00-48to2019-03-20_06-00-56_1",
+      "session": "2019-03-20_05-40",
+      "split": "train",
+      "official_split": "train"
+    },
+    "brackishMOT-83": {
+      "recording": "2019-03-20_06-06-02to2019-03-20_06-06-09_1",
+      "session": "2019-03-20_05-40",
+      "split": "train",
+      "official_split": "test"
+    },
+    "brackishMOT-84": {
+      "recording": "2019-03-20_06-47-19to2019-03-20_06-47-29_1",
+      "session": "2019-03-20_06-47",
+      "split": "test",
+      "official_split": "train"
+    },
+    "brackishMOT-85": {
+      "recording": "2019-03-20_10-50-55to2019-03-20_10-51-03_1",
+      "session": "2019-03-20_10-50",
+      "split": "train",
+      "official_split": "train"
+    },
+    "brackishMOT-86": {
+      "recording": "2019-03-20_11-11-18to2019-03-20_11-11-25_1",
+      "session": "2019-03-20_10-50",
+      "split": "train",
+      "official_split": "train"
+    },
+    "brackishMOT-87": {
+      "recording": "2019-03-20_11-52-23to2019-03-20_11-52-31_1",
+      "session": "2019-03-20_11-52",
+      "split": "test",
+      "official_split": "train"
+    },
+    "brackishMOT-88": {
+      "recording": "2019-03-20_15-15-12to2019-03-20_15-15-19_1",
+      "session": "2019-03-20_15-15",
+      "split": "train",
+      "official_split": "test"
+    },
+    "brackishMOT-89": {
+      "recording": "2019-03-21_00-58-45to2019-03-21_00-58-55_1",
+      "session": "2019-03-20_23-30",
+      "split": "val",
+      "official_split": "train"
+    },
+    "brackishMOT-90": {
+      "recording": null,
+      "session": "2019-03-20_15-15",
+      "split": "train",
+      "official_split": "test"
+    },
+    "brackishMOT-91": {
+      "recording": null,
+      "session": "2019-03-20_15-15",
+      "split": "train",
+      "official_split": "train"
+    },
+    "brackishMOT-92": {
+      "recording": null,
+      "session": "2019-03-20_15-15",
+      "split": "train",
+      "official_split": "train"
+    },
+    "brackishMOT-93": {
+      "recording": null,
+      "session": "2019-03-20_15-15",
+      "split": "train",
+      "official_split": "test"
+    },
+    "brackishMOT-94": {
+      "recording": null,
+      "session": "2019-03-20_15-15",
+      "split": "train",
+      "official_split": "train"
+    },
+    "brackishMOT-95": {
+      "recording": null,
+      "session": "2019-03-21_05-01",
+      "split": "val",
+      "official_split": "test"
+    },
+    "brackishMOT-96": {
+      "recording": null,
+      "session": "2019-03-21_05-01",
+      "split": "val",
+      "official_split": "train"
+    },
+    "brackishMOT-97": {
+      "recording": null,
+      "session": "2019-03-19_17-01",
+      "split": "train",
+      "official_split": "train"
+    },
+    "brackishMOT-98": {
+      "recording": null,
+      "session": "2019-03-19_17-01",
+      "split": "train",
+      "official_split": "test"
+    }
+  }
+}
