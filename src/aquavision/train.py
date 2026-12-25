@@ -73,7 +73,12 @@ def train_model(
     batch: int = 16,
     seed: int = 0,
 ) -> dict:
-    """Train one detector and keep the checkpoint with the best validation score."""
+    """Train one detector for a fixed number of epochs and keep the final checkpoint.
+
+    The usual choice, the epoch with the best validation score, mostly follows noise here: the
+    validation videos show one jellyfish and three shrimps, and those two classes are a third of
+    the average.
+    """
     ultralytics = _ultralytics()
     target = WEIGHTS / f"{name}.pt"
     info_file = target.with_suffix(".json")
@@ -99,7 +104,7 @@ def train_model(
         plots=False,
         verbose=False,
     )
-    shutil.copy(RUNS / name / "weights" / "best.pt", target)
+    shutil.copy(RUNS / name / "weights" / "last.pt", target)
     info = {
         "name": name,
         "weights": weights,
