@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AquaVision</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M3 16q9-10 18 0-9 10-18 0zm18 0 8-6v12z' fill='%23338ced'/></svg>">
+<style>
+:root{
+  --page:#0b0f10; --surface:#14191b; --raised:#1c2326; --line:#2c3539; --ink:#eef2f2; --muted:#9fabae;
+  --accent:#b7e36a; --accent-ink:#12180a; --bad:#eb6263;
+  --fish:#338ced; --crab:#e76624; --shrimp:#00a888; --starfish:#d28e05; --small_fish:#e24d8b; --jellyfish:#0aac23;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 system-ui,"Segoe UI",sans-serif}
+header,main,footer{max-width:1180px;margin:auto;padding:0 20px}
+header{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center;padding-block:18px;border-bottom:1px solid var(--line)}
+h1{font-size:1.15rem;margin:0;font-weight:650;letter-spacing:.01em}
+nav{display:flex;gap:4px}
+nav button{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;color:var(--muted);padding:8px 12px}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--accent)}
+#model{margin-left:auto;color:var(--muted);font-size:.85rem}
+button,.file{font:inherit;color:var(--ink);background:var(--raised);border:1px solid var(--line);border-radius:6px;padding:9px 14px;cursor:pointer;min-height:44px;display:inline-flex;align-items:center}
+button:hover,.file:hover{border-color:var(--muted)}
+.file.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+:is(button,select,input):focus-visible,.file:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:20px 0 14px}
+.bar label:not(.file){color:var(--muted);font-size:.9rem;display:flex;align-items:center;gap:8px}
+select{font:inherit;background:var(--raised);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px;min-height:44px}
+input[type=range]{accent-color:var(--accent);width:130px}
+output{font-variant-numeric:tabular-nums;color:var(--ink);min-width:2.6em}
+.work{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:22px;align-items:start}
+.stage{position:relative;background:var(--surface);border-radius:6px;overflow:hidden;aspect-ratio:16/9;display:grid;place-items:center}
+.stage canvas,.stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.stage canvas.over{pointer-events:none}
+.stage p{color:var(--muted);max-width:34ch;text-align:center;margin:0;padding:20px}
+aside h2,section h2{font-size:.95rem;margin:0 0 10px;font-weight:600}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:8px 0;border-bottom:1px solid var(--line);font-weight:400}
+th{color:var(--muted);font-size:.85rem}
+td:not(:first-child),th:not(:first-child){text-align:right}
+.key{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:9px;vertical-align:-1px}
+.note{color:var(--muted);font-size:.87rem;margin:12px 0 0}
+.status{min-height:1.5em;margin:10px 0;color:var(--muted)}
+.status.bad{color:var(--bad)}
+progress{width:100%;height:6px;accent-color:var(--accent)}
+#timeline{width:100%;height:auto;display:block;margin-top:10px}
+#timeline text{fill:var(--muted);font-size:12px}
+footer{color:var(--muted);font-size:.85rem;padding-block:34px}
+a{color:var(--ink)}
+[hidden]{display:none!important}
+@media(max-width:820px){.work{grid-template-columns:1fr}#model{margin-left:0;width:100%}}
+</style>
+</head>
+<body>
+<header>
+  <h1>AquaVision</h1>
+  <nav role="tablist" aria-label="Views">
+    <button role="tab" id="tab-image" aria-controls="image" aria-selected="true">Image</button>
+    <button role="tab" id="tab-video" aria-controls="video" aria-selected="false" tabindex="-1">Video</button>
+    <button role="tab" id="tab-totals" aria-controls="totals" aria-selected="false" tabindex="-1">Totals</button>
+  </nav>
+  <span id="model"></span>
+</header>
+<main>
+  <section id="image" role="tabpanel" aria-labelledby="tab-image">
+    <div class="bar">
+      <label class="file primary">Choose image<input type="file" id="image-file" accept="image/jpeg,image/png"></label>
+      <button id="image-sample">Use sample</button>
+      <label>Confidence <input type="range" id="confidence" min="0.1" max="0.9" step="0.05" value="0.25"><output id="confidence-value">0.25</output></label>
+      <label>View as <select id="method"><option value="none">original</option><option value="clahe">CLAHE</option><option value="white_balance">white balance</option><option value="gray_world">gray world</option><option value="gamma">gamma</option><option value="retinex">Retinex</option></select></label>
+    </div>
+    <p class="status" id="image-status" role="status"></p>
+    <div class="work">
+      <div class="stage"><p id="image-empty">Choose an underwater photo to find fish, crabs, shrimps, starfish and jellyfish.</p><canvas id="image-canvas" hidden></canvas></div>
+      <aside><h2>Found in this image</h2><table><thead><tr><th>Class</th><th>Count</th></tr></thead><tbody id="image-counts"></tbody></table>
+      <p class="note">“View as” changes the picture you see. Detection always runs on the original image.</p></aside>
+    </div>
+  </section>
+  <section id="video" role="tabpanel" aria-labelledby="tab-video" hidden>
+    <div class="bar">
+      <label class="file primary">Choose video<input type="file" id="video-file" accept="video/*"></label>
+      <button id="video-sample">Use sample</button>
+    </div>
+    <p class="status" id="video-status" role="status"></p>
+    <progress id="video-progress" max="1" value="0" hidden aria-label="Processing progress"></progress>
+    <div class="work">
+      <div>
+        <div class="stage"><p id="video-empty">Every animal gets a number that it keeps while it is visible, so each one is counted once.</p><video id="player" controls muted playsinline hidden></video><canvas class="over" id="video-canvas" hidden></canvas></div>
+        <div id="timeline-box" hidden><h2 style="margin-top:22px">When each animal was visible</h2><svg id="timeline" role="img" aria-label="Timeline of tracked animals; the table lists the totals"></svg></div>
+      </div>
+      <aside><h2>Animals counted</h2><table><thead><tr><th>Class</th><th>Count</th></tr></thead><tbody id="video-counts"></tbody></table></aside>
+    </div>
+  </section>
+  <section id="totals" role="tabpanel" aria-labelledby="tab-totals" hidden>
+    <h2 style="margin-top:24px">All processed videos</h2>
+    <table><thead><tr><th>Class</th><th>Animals</th><th>Videos</th><th>Seconds visible (mean)</th></tr></thead><tbody id="totals-body"></tbody></table>
+    <p class="note" id="totals-note"></p>
+  </section>
+</main>
+<footer>Sample media: <a href="https://www.vap.aau.dk/brackishmot">BrackishMOT</a>, Aalborg University, CC BY-SA 4.0. <a href="/docs">API documentation</a></footer>
+<script>
+const $ = id => document.getElementById(id);
+const CLASSES = ["fish", "crab", "shrimp", "starfish", "small_fish", "jellyfish"];
+const LABEL = {small_fish: "small fish"};
+const color = name => getComputedStyle(document.documentElement).getPropertyValue("--" + name).trim() || "#fff";
+const label = name => LABEL[name] || name;
+
+function countRows(body, counts) {
+  body.replaceChildren(...CLASSES.filter(c => counts[c]).map(c => row([c, counts[c]])));
+  if (!body.children.length) body.append(row([null, "none"]));
+}
+function row([name, ...values]) {
+  const tr = document.createElement("tr"), first = document.createElement("td");
+  if (name) {
+    const key = document.createElement("span");
+    key.className = "key"; key.style.background = color(name);
+    first.append(key, label(name));
+  }
+  tr.append(first, ...values.map(v => { const td = document.createElement("td"); td.textContent = v; return td; }));
+  return tr;
+}
+function say(id, text, bad = false) { $(id).textContent = text; $(id).classList.toggle("bad", bad); }
+async function request(url, options) {
+  const response = await fetch(url, options);
+  if (response.ok) return response;
+  const body = await response.json().catch(() => ({}));
+  throw new Error(typeof body.detail === "string" ? body.detail : `The server answered ${response.status}.`);
+}
+function form(file) { const data = new FormData(); data.append("file", file); return data; }
+
+function drawBoxes(context, width, objects) {
+  const unit = width / 960;
+  context.lineWidth = 2.5 * unit;
+  context.font = `600 ${14 * unit}px system-ui, sans-serif`;
+  context.textBaseline = "top";
+  for (const o of objects) {
+    const [x1, y1, x2, y2] = o.box, tone = color(o.class_name);
+    context.strokeStyle = tone;
+    context.strokeRect(x1, y1, x2 - x1, y2 - y1);
+    const w = context.measureText(o.text).width + 8 * unit, h = 19 * unit;
+    const x = Math.min(x1, width - w), y = y1 >= h ? y1 - h : y2;
+    context.fillStyle = "#0b0f10"; context.fillRect(x, y, w, h);
+    context.fillStyle = tone; context.fillRect(x, y, 3 * unit, h);
+    context.fillStyle = "#fff"; context.fillText(o.text, x + 6 * unit, y + 2 * unit);
+  }
+}
+
+/* tabs */
+const tabs = [...document.querySelectorAll("[role=tab]")];
+function openTab(tab) {
+  for (const t of tabs) {
+    const on = t === tab;
+    t.setAttribute("aria-selected", on); t.tabIndex = on ? 0 : -1;
+    $(t.getAttribute("aria-controls")).hidden = !on;
+  }
+  if (tab.id === "tab-totals") loadTotals();
+}
+tabs.forEach((t, i) => {
+  t.onclick = () => openTab(t);
+  t.onkeydown = e => {
+    const step = {ArrowRight: 1, ArrowLeft: -1}[e.key];
+    if (step) { const next = tabs[(i + step + tabs.length) % tabs.length]; next.focus(); openTab(next); }
+  };
+});
+
+/* image */
+let current = null;
+async function openImage(file) {
+  say("image-status", "Detecting…");
+  try {
+    const result = await (await request("/api/v1/detect?confidence=0.1", {method: "POST", body: form(file)})).json();
+    current = {file, result, picture: await createImageBitmap(file)};
+    say("image-status", `Detection took ${Math.round(result.inference_ms)} ms on the server.`);
+    await changeView();
+  } catch (error) { say("image-status", error.message, true); }
+}
+async function changeView() {
+  if (!current) return;
+  const {file} = current, method = $("method").value;
+  try {
+    const picture = method === "none" ? await createImageBitmap(file)
+      : await createImageBitmap(await (await request(`/api/v1/enhance?method=${method}`, {method: "POST", body: form(file)})).blob());
+    if (current.file === file && $("method").value === method) { current.picture = picture; paintImage(); }
+  } catch (error) { say("image-status", error.message, true); }
+}
+function paintImage() {
+  if (!current) return;
+  const {result, picture} = current, canvas = $("image-canvas"), limit = +$("confidence").value;
+  canvas.width = result.width; canvas.height = result.height; canvas.hidden = false; $("image-empty").hidden = true;
+  const context = canvas.getContext("2d");
+  context.drawImage(picture, 0, 0, result.width, result.height);
+  const shown = result.objects.filter(o => o.confidence >= limit);
+  drawBoxes(context, result.width, shown.map(o => ({...o, text: `${label(o.class_name)} ${o.confidence.toFixed(2)}`})));
+  const counts = {};
+  for (const o of shown) counts[o.class_name] = (counts[o.class_name] || 0) + 1;
+  countRows($("image-counts"), counts);
+}
+$("image-file").onchange = e => e.target.files[0] && openImage(e.target.files[0]);
+$("image-sample").onclick = async () => openImage(new File([await (await request("/static/samples/frame.jpg")).blob()], "frame.jpg", {type: "image/jpeg"}));
+$("confidence").oninput = e => { $("confidence-value").textContent = (+e.target.value).toFixed(2); paintImage(); };
+$("method").onchange = changeView;
+
+/* video */
+let tracked = null, ticket = 0;
+async function openVideo(file) {
+  const mine = ++ticket, player = $("player"), bar = $("video-progress");
+  tracked = null; $("timeline-box").hidden = true; $("video-counts").replaceChildren();
+  $("video-canvas").hidden = true; $("video-empty").hidden = true;
+  if (player.src) URL.revokeObjectURL(player.src);
+  player.src = URL.createObjectURL(file); player.hidden = false;
+  bar.hidden = false; bar.value = 0; say("video-status", "Uploading…");
+  try {
+    let job = await (await request("/api/v1/videos", {method: "POST", body: form(file)})).json();
+    while (job.status === "queued" || job.status === "running") {
+      if (mine !== ticket) return;
+      bar.value = job.progress;
+      say("video-status", job.status === "queued" ? "Waiting for another video to finish…" : `Processing, ${Math.round(job.progress * 100)}% done…`);
+      await new Promise(done => setTimeout(done, 700));
+      job = await (await request(`/api/v1/jobs/${job.id}`)).json();
+    }
+    if (mine !== ticket) return;
+    if (job.status === "failed") throw new Error(job.error);
+    showVideo(job.result);
+  } catch (error) { if (mine === ticket) say("video-status", error.message, true); }
+  finally { if (mine === ticket) bar.hidden = true; }
+}
+function showVideo(result) {
+  const names = Object.fromEntries(result.tracks.map(t => [t.track_id, t.class_name]));
+  tracked = {...result, names};
+  const total = result.tracks.length;
+  say("video-status", `${total} ${total === 1 ? "animal" : "animals"} in ${(result.frame_count / result.fps).toFixed(1)} seconds. Press play to follow them.`);
+  countRows($("video-counts"), result.counts);
+  const canvas = $("video-canvas");
+  canvas.width = result.width; canvas.height = result.height; canvas.hidden = false;
+  drawTimeline(result); paintVideo();
+}
+function paintVideo() {
+  if (!tracked) return;
+  const canvas = $("video-canvas"), context = canvas.getContext("2d");
+  const index = Math.min(Math.floor($("player").currentTime * tracked.fps + 0.01), tracked.frames.length - 1);
+  context.clearRect(0, 0, canvas.width, canvas.height);
+  drawBoxes(context, canvas.width, tracked.frames[index].map(o => {
+    const name = tracked.names[o.track_id];
+    return {...o, class_name: name, text: `${label(name)} #${o.track_id}`};
+  }));
+}
+(function loop() { if (!$("player").paused) paintVideo(); requestAnimationFrame(loop); })();
+$("player").addEventListener("seeked", paintVideo);
+function drawTimeline({tracks, frame_count, fps}) {
+  const svg = $("timeline"), ns = "http://www.w3.org/2000/svg", left = 84, width = 860, line = 9, gap = 14;
+  const seconds = frame_count / fps, x = s => left + s / seconds * (width - left - 12);
+  const node = (tag, attributes, text) => { const n = document.createElementNS(ns, tag); for (const k in attributes) n.setAttribute(k, attributes[k]); if (text) n.textContent = text; return n; };
+  svg.replaceChildren(); let y = 6;
+  for (const name of CLASSES) {
+    const own = tracks.filter(t => t.class_name === name).sort((a, b) => a.first_second - b.first_second);
+    if (!own.length) continue;
+    svg.append(node("text", {x: 0, y: y + 9}, label(name)));
+    for (const t of own) {
+      const bar = node("rect", {x: x(t.first_second), y, width: Math.max(x(t.last_second) - x(t.first_second), 2), height: line - 2, rx: 2, fill: color(name)});
+      bar.append(node("title", {}, `${label(name)} #${t.track_id}: ${t.first_second.toFixed(1)}–${t.last_second.toFixed(1)} s`));
+      svg.append(bar); y += line;
+    }
+    y += gap;
+  }
+  const step = [1, 2, 5, 10, 30, 60, 120].find(s => seconds / s <= 10) || 300;
+  for (let s = 0; s <= seconds; s += step) {
+    svg.prepend(node("line", {x1: x(s), x2: x(s), y1: 0, y2: y, stroke: "#2c3539"}));
+    svg.append(node("text", {x: x(s), y: y + 14, "text-anchor": "middle"}, `${s} s`));
+  }
+  svg.setAttribute("viewBox", `0 0 ${width} ${y + 20}`);
+  $("timeline-box").hidden = !tracks.length;
+}
+$("video-file").onchange = e => e.target.files[0] && openVideo(e.target.files[0]);
+$("video-sample").onclick = async () => openVideo(new File([await (await request("/static/samples/clip.webm")).blob()], "clip.webm", {type: "video/webm"}));
+
+/* totals */
+async function loadTotals() {
+  try {
+    const {classes, jobs} = await (await request("/api/v1/statistics")).json();
+    $("totals-body").replaceChildren(...classes.map(c => row([c.class_name, c.animals, c.videos, c.mean_seconds_visible.toFixed(1)])));
+    $("totals-note").textContent = jobs.done ? `${jobs.done} finished, ${jobs.failed || 0} failed.` : "No video has been processed yet. Open the Video tab to start.";
+  } catch (error) { $("totals-note").textContent = error.message; }
+}
+request("/api/v1/model").then(r => r.json()).then(m => { $("model").textContent = `Model input ${m.input_size[1]}×${m.input_size[0]}`; }).catch(() => {});
+</script>
+</body>
+</html>
