@@ -9,7 +9,7 @@ import numpy as np
 import onnxruntime as ort
 
 from aquavision.boxes import cxcywh_to_xyxy
-from aquavision.enhance import get_enhancer
+from aquavision.enhance import get_enhancer, to_working_size
 
 
 @dataclass(frozen=True)
@@ -113,7 +113,10 @@ class Detector:
 
     def __call__(self, image: np.ndarray, confidence: float = 0.25, iou: float = 0.7) -> Detections:
         """Detect objects in one BGR image."""
-        padded, transform = letterbox(self._enhance(image), self.size)
+        small = to_working_size(image)
+        padded, box = letterbox(self._enhance(small), self.size)
+        # Boxes go straight from network pixels to pixels of the original image.
+        transform = Letterbox(box.scale * small.shape[1] / image.shape[1], box.left, box.top)
         blob = cv2.dnn.blobFromImage(padded, 1 / 255.0, swapRB=True)
         output = self.session.run(None, {self._input_name: blob})[0][0]
         return decode(output, transform, image.shape[:2], confidence, iou)
