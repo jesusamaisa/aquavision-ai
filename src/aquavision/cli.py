@@ -1,10 +1,12 @@
 """Command line entry point."""
 
 import json
+import shutil
+from pathlib import Path
 
 import typer
 
-from aquavision.config import RAW, SPLIT_FILE, WEIGHTS
+from aquavision.config import RAW, SPLIT_FILE, WEIGHTS, Settings
 
 app = typer.Typer(no_args_is_help=True, help="Underwater detection and tracking.")
 
@@ -62,6 +64,60 @@ def export_funie() -> None:
     from aquavision.funie import export_generator
 
     typer.echo(export_generator(WEIGHTS))
+
+
+@app.command()
+def report_models() -> None:
+    """Score every trained model and compare the enhancement methods."""
+    from aquavision.reports import detection_report, enhancement_report
+
+    detection_report()
+    enhancement_report()
+
+
+@app.command()
+def export(name: str, serve: bool = True) -> None:
+    """Convert a trained model to ONNX and INT8; ``--serve`` makes it the model of the API."""
+    from aquavision.export import export_onnx, quantise
+
+    path = export_onnx(name)
+    quantise(path)
+    if serve:
+        target = Settings().model_path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(path, target)
+        typer.echo(f"{target} is now {name}")
+
+
+@app.command()
+def report_serving(name: str) -> None:
+    """Measure tracking quality, speed and accuracy of an exported model."""
+    from aquavision.reports import runtime_report, tracking_report
+
+    runtime_report([name, f"{name}_int8"])
+    tracking_report(name)
+
+
+@app.command()
+def figures() -> None:
+    """Draw the figures of the README from the reports."""
+    from aquavision.figures import draw_all
+
+    draw_all()
+
+
+@app.command()
+def track(video: Path, output: Path = Path("tracks.json")) -> None:
+    """Track and count the animals in a video file."""
+    from aquavision.detector import Detector
+    from aquavision.tracker import TrackerConfig
+    from aquavision.video import process_video
+
+    settings = Settings()
+    detector = Detector(settings.model_path, enhancer=settings.enhancer)
+    result = process_video(video, detector, TrackerConfig(), settings.max_video_frames)
+    output.write_text(json.dumps(result))
+    typer.echo(json.dumps(result["counts"]))
 
 
 if __name__ == "__main__":
