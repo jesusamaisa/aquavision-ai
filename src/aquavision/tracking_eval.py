@@ -3,12 +3,13 @@
 import contextlib
 import io
 from collections.abc import Iterable
+from types import SimpleNamespace
 
 import cv2
 import numpy as np
 from trackeval.metrics import CLEAR, HOTA, Identity
 
-from aquavision.boxes import iou_matrix
+from aquavision.boxes import iou_matrix, xyxy_to_cxcywh
 from aquavision.config import CLASSES
 from aquavision.dataset import Sequence
 from aquavision.detector import Detections, Detector
@@ -34,6 +35,42 @@ def track_sequence(
     counted = [t.class_id for t in tracker.confirmed_tracks()]
     counts = np.bincount(np.array(counted, dtype=int), minlength=len(CLASSES))
     return np.array(rows, dtype=float).reshape(-1, 7), counts
+
+
+class _Boxes:
+    """The few attributes that the Ultralytics tracker reads from its own result type."""
+
+    def __init__(self, boxes: np.ndarray, conf: np.ndarray, cls: np.ndarray) -> None:
+        self.xywh, self.conf, self.cls = boxes, conf, cls
+
+    def __len__(self) -> int:
+        return len(self.conf)
+
+    def __getitem__(self, index) -> "_Boxes":
+        return _Boxes(self.xywh[index], self.conf[index], self.cls[index])
+
+
+def reference_tracks(detections: Iterable[Detections]) -> Tracks:
+    """Track with the ByteTrack implementation of Ultralytics, as an independent check."""
+    from ultralytics.trackers.byte_tracker import BYTETracker
+    from ultralytics.trackers.utils import matching
+
+    matching.linear_assignment.__defaults__ = (False,)  # use SciPy instead of the "lap" package
+    settings = SimpleNamespace(
+        track_high_thresh=0.5,
+        track_low_thresh=0.1,
+        new_track_thresh=0.6,
+        track_buffer=30,
+        match_thresh=0.8,
+        fuse_score=False,
+    )
+    tracker, rows = BYTETracker(settings), []
+    for frame, found in enumerate(detections, start=1):
+        result = tracker.update(
+            _Boxes(xyxy_to_cxcywh(found.boxes), found.scores, found.classes), None
+        )
+        rows += [[frame, r[4], *r[:4], r[6]] for r in result]
+    return np.array(rows, dtype=float).reshape(-1, 7)
 
 
 def true_counts(sequence: Sequence) -> np.ndarray:
