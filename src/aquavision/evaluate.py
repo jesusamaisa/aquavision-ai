@@ -14,11 +14,13 @@ import numpy as np
 from pycocotools.coco import COCO
 from pycocotools.cocoeval import COCOeval
 
-from aquavision.config import CLASSES
+from aquavision.config import CLASSES, CORE_CLASSES
 from aquavision.dataset import Sequence
 from aquavision.detector import Detections
 
 ImageKey = tuple[str, int]  # sequence name, frame number
+SCORES = ("map50", "map50_95", "map50_core", "map50_95_core")
+_CORE = [CLASSES.index(name) for name in CORE_CLASSES]
 
 
 @dataclass
@@ -31,7 +33,7 @@ class DetectionResult:
     _keys: list[ImageKey]
 
     def bootstrap(self, groups: dict[str, str], repeats: int = 300, seed: int = 0) -> np.ndarray:
-        """Recompute mAP50 and mAP50-95 on resampled groups, shape ``(repeats, 2)``.
+        """Recompute ``SCORES`` on resampled groups, shape ``(repeats, len(SCORES))``.
 
         Frames of one session are not independent, so whole sessions are drawn with replacement.
         Calls with the same seed draw the same sessions, which allows paired comparisons.
@@ -47,7 +49,7 @@ class DetectionResult:
             values.append(self._scores(chosen))
         return np.array(values)
 
-    def _scores(self, images: list[int]) -> tuple[float, float]:
+    def _scores(self, images: list[int]) -> tuple[float, ...]:
         source = self._evaluator
         params = source._paramsEval
         n_images, n_areas = len(params.imgIds), len(params.areaRng)
@@ -61,8 +63,7 @@ class DetectionResult:
         clone.evalImgs = list(table[:, images].reshape(-1))
         with contextlib.redirect_stdout(io.StringIO()):
             clone.accumulate()
-        precision = clone.eval["precision"][:, :, :, 0, -1]
-        return _mean(precision[0]), _mean(precision)
+        return _summaries(clone.eval["precision"][:, :, :, 0, -1])
 
 
 def _copy_params(params, n_images: int):
@@ -79,6 +80,12 @@ def _copy_params(params, n_images: int):
 def _mean(precision: np.ndarray) -> float:
     valid = precision[precision > -1]
     return float(valid.mean()) if valid.size else float("nan")
+
+
+def _summaries(precision: np.ndarray) -> tuple[float, ...]:
+    """Compute ``SCORES`` from precision indexed by IoU threshold, recall and class."""
+    core = precision[:, :, _CORE]
+    return _mean(precision[0]), _mean(precision), _mean(core[0]), _mean(core)
 
 
 def evaluate_detections(
@@ -128,8 +135,7 @@ def evaluate_detections(
         evaluator.summarize()
     stats = evaluator.stats
     precision = evaluator.eval["precision"][:, :, :, 0, -1]
-    summary = {"map50": stats[1], "map50_95": stats[0], "recall": stats[8]}
-    summary |= {"map50_95_small": stats[3], "map50_95_medium": stats[4], "map50_95_large": stats[5]}
+    summary = dict(zip(SCORES, _summaries(precision), strict=True)) | {"recall": stats[8]}
     per_class = {
         name: {
             "ap50": _mean(precision[0, :, k]),
