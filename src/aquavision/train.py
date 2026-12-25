@@ -14,6 +14,7 @@ from aquavision.detector import Detections
 
 # Keep the library's settings inside the project instead of the user profile.
 os.environ.setdefault("YOLO_CONFIG_DIR", str(ROOT / "data" / "ultralytics"))
+os.environ.setdefault("YOLO_AUTOINSTALL", "false")
 
 STRIDE = 5
 EPOCHS = 15
@@ -93,7 +94,7 @@ def train_model(
         close_mosaic=3,
         # Worker processes start slowly on Windows and copy the image cache, so the images stay in
         # this process and several trainings run side by side instead.
-        cache="ram",
+        cache="ram" if size <= 640 else False,
         workers=0,
         plots=False,
         verbose=False,
