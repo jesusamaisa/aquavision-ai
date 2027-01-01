@@ -1,5 +1,7 @@
 """HTTP API and demo page."""
 
+import csv
+import io
 import tempfile
 import time
 from collections.abc import AsyncIterator
@@ -205,6 +207,24 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if found is None:
             raise HTTPException(404, "unknown job")
         return JobResponse(**{k: found[k] for k in JobResponse.model_fields})
+
+    @app.get("/api/v1/jobs/{job_id}/tracks.csv", response_class=Response)
+    def tracks_csv(job_id: str) -> Response:
+        """Return the animals of a finished video as a table, one row per animal."""
+        found = app.state.store.get(job_id)
+        if found is None:
+            raise HTTPException(404, "unknown job")
+        if found["status"] != "done":
+            raise HTTPException(409, f"the job is {found['status']}")
+        table = io.StringIO()
+        columns = ["track_id", "class_name", "first_second", "last_second"]
+        writer = csv.DictWriter(table, columns, lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(found["result"]["tracks"])
+        name = f'attachment; filename="tracks-{job_id[:8]}.csv"'
+        return Response(
+            table.getvalue(), media_type="text/csv", headers={"Content-Disposition": name}
+        )
 
     @app.get("/api/v1/statistics")
     def statistics() -> dict:
