@@ -7,12 +7,14 @@ import time
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import asdict, replace
 from itertools import product
+from pathlib import Path
 
 import cv2
 import numpy as np
 
 from aquavision.config import CLASSES, RAW, REPORTS, WEIGHTS
 from aquavision.dataset import Sequence, load_sequences, sampled_frames
+from aquavision.detector import Detector
 from aquavision.enhance import ENHANCERS, to_working_size
 from aquavision.evaluate import SCORES, DetectionResult, collect_truth, evaluate_detections
 from aquavision.quality import uciqe
@@ -133,7 +135,6 @@ def dataset_report() -> None:
 
 def error_report(model: str, confidence: float = 0.25) -> None:
     """Explain what the exported model misses at the confidence of the service."""
-    from aquavision.detector import Detector
     from aquavision.errors import summarise
 
     test = sequences_of("test")
@@ -155,7 +156,6 @@ def _track(task: tuple) -> tuple:
 
 def tracking_report(model: str) -> None:
     """Choose tracker settings on validation videos and score them once on the test videos."""
-    from aquavision.detector import Detector
     from aquavision.tracking_eval import (
         detect_sequence,
         reference_tracks,
@@ -217,32 +217,34 @@ def tracking_report(model: str) -> None:
     save("tracking", report)
 
 
+def _milliseconds(path: Path, threads: int, image: np.ndarray, repeats: int = 100) -> dict:
+    detector, times = Detector(path, threads=threads), []
+    for i in range(repeats + 10):
+        start = time.perf_counter()
+        detector(image)
+        if i >= 10:
+            times.append((time.perf_counter() - start) * 1000)
+    return {"median": float(np.median(times)), "p95": float(np.percentile(times, 95))}
+
+
 def runtime_report(models: list[str]) -> None:
     """Accuracy, size and latency of each exported model through the serving code path."""
-    from aquavision.detector import Detector
-
     test = sequences_of("test")
     truth = collect_truth(test, lambda s: sampled_frames(s, STRIDE))
-    rows = {}
+    image, rows = cv2.imread(str(test[0].frames[0])), {}
     for name in models:
         path = WEIGHTS / f"{name}.onnx"
-        detector = Detector(path)
+        detector = Detector(path, threads=4)
         predictions = {
             (s.name, f): detector(cv2.imread(str(s.frames[f - 1])), confidence=0.001)
             for s in test
             for f in sampled_frames(s, STRIDE)
         }
-        image = cv2.imread(str(test[0].frames[0]))
-        times = []
-        for i in range(110):
-            start = time.perf_counter()
-            detector(image)
-            if i >= 10:
-                times.append((time.perf_counter() - start) * 1000)
         rows[name] = {
             "file_mb": path.stat().st_size / 1e6,
             "test": evaluate_detections(truth, predictions).summary,
-            "cpu_ms_median": float(np.median(times)),
-            "cpu_ms_p95": float(np.percentile(times, 95)),
+            "cpu_ms_by_threads": {
+                n: _milliseconds(path, n, image) for n in (1, 2, 4, 8, os.cpu_count())
+            },
         }
     save("runtime", {"cpu": platform.processor(), "cores": os.cpu_count(), "models": rows})
