@@ -104,6 +104,21 @@ Changing only the random seed moves the score by up to 0.1, as much as changing 
 have invited a wrong conclusion.** The intervals come from drawing whole sessions again and again
 ([`evaluate.py`](src/aquavision/evaluate.py)), because frames of one session are not independent of each other.
 
+## Where it fails
+
+![Average precision per class and the size of the animals](reports/figures/per_class.png)
+
+![What happens to the animals of every class](reports/figures/mistakes.png)
+
+Every annotated box of the test frames was compared with the answer of the served model at its usual confidence of 0.25
+([`errors.py`](src/aquavision/errors.py)):
+
+- **Most mistakes are overlooked animals**, not confusions: 675 of 1,424 boxes are missed, 31 get the wrong class.
+- **Crabs are the hard case.** 86% are missed although training has 72 of them. They are the smallest animals and
+  hard to tell from the sea bed.
+- **The shrimp is called a small fish.** With four shrimps in training, this was to be expected.
+- **What is reported can be trusted:** four of five detections are correct, and of 229 reported starfish only one is not.
+
 ## Limits
 
 - **One place, one camera.** All videos come from the same spot in the Limfjord. Another harbour would need new data.
