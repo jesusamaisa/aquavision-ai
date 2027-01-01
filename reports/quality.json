@@ -1,0 +1,30 @@
+{
+  "none": {
+    "uciqe": 0.346,
+    "images": 56
+  },
+  "gray_world": {
+    "uciqe": 0.2793,
+    "images": 56
+  },
+  "white_balance": {
+    "uciqe": 0.3469,
+    "images": 56
+  },
+  "clahe": {
+    "uciqe": 0.3383,
+    "images": 56
+  },
+  "gamma": {
+    "uciqe": 0.3411,
+    "images": 56
+  },
+  "retinex": {
+    "uciqe": 0.3205,
+    "images": 56
+  },
+  "funie_gan": {
+    "uciqe": 0.3901,
+    "images": 56
+  }
+}
