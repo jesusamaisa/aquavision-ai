@@ -15,6 +15,7 @@ from aquavision.config import CLASSES, RAW, REPORTS, WEIGHTS
 from aquavision.dataset import Sequence, load_sequences, sampled_frames
 from aquavision.enhance import ENHANCERS, to_working_size
 from aquavision.evaluate import SCORES, DetectionResult, collect_truth, evaluate_detections
+from aquavision.quality import uciqe
 from aquavision.tracker import TrackerConfig
 from aquavision.train import STRIDE, load_split, predict_torch
 
@@ -109,6 +110,40 @@ def enhancement_report() -> None:
             "trained_on_it": trained[own]["test"] if own in trained else None,
         }
     save("enhancement", rows)
+
+
+def quality_report(step: int = 60) -> None:
+    """Look up whether pictures that score better also lead to better detections."""
+    frames = [p for s in sequences_of("test") for p in s.frames[::step]]
+    scores = {name: [] for name in ENHANCERS}
+    for path in frames:
+        image = to_working_size(cv2.imread(str(path)))
+        for name, enhance in ENHANCERS.items():
+            scores[name].append(uciqe(enhance(image)))
+    rows = {name: {"uciqe": float(np.mean(v)), "images": len(v)} for name, v in scores.items()}
+    save("quality", rows)
+
+
+def dataset_report() -> None:
+    """Describe the recordings."""
+    from aquavision.explore import describe
+
+    save("dataset", describe())
+
+
+def error_report(model: str, confidence: float = 0.25) -> None:
+    """Explain what the exported model misses at the confidence of the service."""
+    from aquavision.detector import Detector
+    from aquavision.errors import summarise
+
+    test = sequences_of("test")
+    truth = collect_truth(test, lambda s: sampled_frames(s, STRIDE))
+    detector, files = Detector(WEIGHTS / f"{model}.onnx"), {s.name: s.frames for s in test}
+    pairs = [
+        (boxes, detector(cv2.imread(str(files[name][frame - 1])), confidence))
+        for (name, frame), boxes in truth.items()
+    ]
+    save("errors", {"model": model, "confidence": confidence, **summarise(pairs, CLASSES)})
 
 
 def _track(task: tuple) -> tuple:
