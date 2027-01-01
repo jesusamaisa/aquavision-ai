@@ -119,6 +119,35 @@ Every annotated box of the test frames was compared with the answer of the serve
 - **The shrimp is called a small fish.** With four shrimps in training, this was to be expected.
 - **What is reported can be trusted:** four of five detections are correct, and of 229 reported starfish only one is not.
 
+## Does image enhancement help? Not here
+
+Underwater pictures look green and flat, and enhancement makes them nicer for people. Six methods were tested twice: in
+front of the finished detector, and with a detector trained on enhanced images.
+
+![The same frame after every method](reports/figures/enhancement_examples.png)
+
+| Method | Idea | Picture quality (UCIQE) | mAP50, only at test time | mAP50, also in training |
+|---|---|---:|---:|---:|
+| none | | 0.35 | 0.48 | 0.48 |
+| Gray world | the average colour should be gray | 0.28 | 0.35 | 0.47 |
+| White balance | the brightest pixels should be white | 0.35 | 0.40 | 0.38 |
+| CLAHE | more contrast in every region | 0.34 | 0.29 | 0.45 |
+| Gamma | the same brightness for every picture | 0.34 | 0.46 | 0.45 |
+| Retinex | divide out the uneven light | 0.32 | 0.17 | 0.33 |
+| FUnIE-GAN | a network trained to restore underwater photos | **0.39** | 0.00 | 0.32 |
+
+![Accuracy of every method](reports/figures/enhancement.png)
+
+- **None of them beats the plain image.** The best ones end up inside the range that three random seeds of the same
+  model cover.
+- **Nicer is not better.** FUnIE-GAN gets the highest quality score of all and leaves the detector nearly blind.
+- **Enhancing only at test time usually hurts**, because the detector has never seen such colours.
+- **Validation alone would have been misleading.** Retinex had the best validation score of all methods
+  (mAP50 0.46 against 0.39 without enhancement) and one of the worst test scores. Four validation sessions are too
+  few to pick a winner from small differences.
+
+The service therefore detects on the original picture. “View as” on the demo page only changes what you see.
+
 ## Limits
 
 - **One place, one camera.** All videos come from the same spot in the Limfjord. Another harbour would need new data.
