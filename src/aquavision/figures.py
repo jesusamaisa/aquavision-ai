@@ -41,6 +41,12 @@ STYLE = {
 }
 SEED_RUNS = ("yolo11n", "yolo11n_s1", "yolo11n_s2")
 LEAKY_RUNS = ("yolo11n_leaky", "yolo11n_leaky_s1")
+OUTCOME_COLORS = {
+    "found": BLUE,
+    "wrong class": ORANGE,
+    "poor box": "#8a63d2",
+    "missed": "#8a8f94",
+}
 # BGR versions of the class colours used in the demo page.
 CLASS_BGR = (
     (237, 140, 51),
@@ -139,22 +145,64 @@ def enhancement_examples() -> None:
 
 
 def per_class(model: str) -> None:
-    """Average precision per class together with the number of animals behind it."""
-    row, animals = load("detection")[model], load("tracking")["annotated"]
+    """Average precision per class, next to the size of the animals."""
+    row, data = load("detection")[model], load("dataset")
+    animals, sizes = data["splits"]["test"]["animals"], data["box_size"]
     names = sorted(CLASSES, key=lambda c: -(row["test_per_class"][c]["ap50"] or 0))
     values = [row["test_per_class"][c]["ap50"] for c in names]
-    figure, axis = plt.subplots(figsize=(7.4, 3))
-    axis.barh(range(len(names)), values, height=0.6, color=BLUE)
+    figure, (left, right) = plt.subplots(
+        1, 2, figsize=(10.5, 3.1), sharey=True, width_ratios=(1.25, 1), gridspec_kw={"wspace": 0.08}
+    )
+    left.barh(range(len(names)), values, height=0.6, color=BLUE)
     for y, v in enumerate(values):
-        axis.text(v + 0.01, y, f"{v:.2f}", va="center", color=INK)
-    ticks = [f"{c.replace('_', ' ')} ({animals[c]})" for c in names]
-    axis.set_yticks(range(len(names)), ticks)
+        left.text(v + 0.01, y, f"{v:.2f}", va="center", color=INK)
+    left.set_yticks(range(len(names)), [f"{c.replace('_', ' ')} ({animals[c]})" for c in names])
+    left.invert_yaxis()
+    left.set_xlim(0, 1)
+    left.set_title("How well it is found")
+    left.set_xlabel("AP50 on the test videos (in brackets: animals in them)")
+    for y, name in enumerate(names):
+        size = sizes[name]
+        right.plot(
+            [size["p10"], size["p90"]], [y, y], color="#b9d3f2", lw=6, solid_capstyle="round"
+        )
+        right.plot(size["median"], y, "o", ms=8, color=BLUE, mec="white", mew=1.5)
+        right.text(size["p90"] + 5, y, f"{size['median']:.0f}", va="center", color=INK)
+    right.set_xlim(0, 150)
+    right.set_title("How large it is")
+    right.set_xlabel("box size in network pixels (dot: median, bar: middle 80%)")
+    for axis in (left, right):
+        axis.grid(axis="x")
+        axis.tick_params(length=0)
+    _save(figure, "per_class")
+
+
+def mistakes() -> None:
+    """What happens to the animals of every class at the confidence of the service."""
+    rows = load("errors")["classes"]
+    names = sorted(CLASSES, key=lambda c: -(rows[c]["recall"] or 0))
+    figure, axis = plt.subplots(figsize=(8.6, 3.1))
+    left = np.zeros(len(names))
+    for outcome, color in OUTCOME_COLORS.items():
+        counts = np.array([rows[c]["animals"][outcome] for c in names], dtype=float)
+        share = counts / np.array([sum(rows[c]["animals"].values()) for c in names])
+        axis.barh(range(len(names)), share, 0.62, left, color=color, ec="white", lw=1.5)
+        for y, v in enumerate(share):
+            if v >= 0.07:
+                ink = INK if outcome == "wrong class" else "white"
+                axis.text(left[y] + v / 2, y, f"{v:.0%}", ha="center", va="center", color=ink)
+        left += share
+    axis.set_yticks(range(len(names)), [c.replace("_", " ") for c in names])
     axis.invert_yaxis()
     axis.set_xlim(0, 1)
-    axis.set_xlabel("AP50 on the test videos; in brackets: different animals in those videos")
-    axis.grid(axis="x")
+    axis.xaxis.set_major_formatter(lambda v, _: f"{v:.0%}")
+    axis.set_xlabel("share of the annotated boxes in the test frames")
     axis.tick_params(length=0)
-    _save(figure, "per_class")
+    handles = [plt.Rectangle((0, 0), 1, 1, color=c) for c in OUTCOME_COLORS.values()]
+    axis.legend(
+        handles, OUTCOME_COLORS, frameon=False, ncols=4, loc="lower left", bbox_to_anchor=(0, 1)
+    )
+    _save(figure, "mistakes")
 
 
 def draw_all(model: str = "yolo11n") -> None:
@@ -164,3 +212,4 @@ def draw_all(model: str = "yolo11n") -> None:
         enhancement_examples()
         enhancement()
         per_class(model)
+        mistakes()
