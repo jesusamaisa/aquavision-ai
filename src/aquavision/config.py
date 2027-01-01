@@ -26,7 +26,8 @@ class Settings(BaseSettings):
     model_path: Path = ROOT / "models" / "detector.onnx"
     storage_dir: Path = ROOT / "data" / "service"
     enhancer: str = "none"
-    threads: int = 0
+    # More threads are slower as soon as the processor has other work; 0 uses every core.
+    threads: int = 4
     max_image_mb: int = 20
     max_video_mb: int = 200
     max_video_frames: int = 3000
