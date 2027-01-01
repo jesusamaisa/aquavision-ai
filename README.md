@@ -13,7 +13,20 @@ and does enhancing the image help it?
 
 ## What came out of it
 
-«RESULTS»
+Measured on 17 test videos from six recording sessions that were not used for training or for any choice.
+
+| | |
+|---|---:|
+| Detection, mAP50 / mAP50-95 of the served model | 0.48 / 0.26 <br/><sub>mAP50 95% interval 0.33 to 0.63</sub> |
+| The same model, if frames are split at random as in the original data set | 0.88 <br/><sub>looks great, means nothing</sub> |
+| Tracking, HOTA / IDF1 / MOTA | 0.39 / 0.46 / 0.36 |
+| Animals counted / really there | 60 / 84 |
+| Time per frame on a laptop processor, 384 × 640 pixels | «MS» |
+| Model file | 10.6 MB, no PyTorch needed |
+
+Starfish and fish are found reliably, crabs and shrimps hardly at all: they have the colour of the sea bed.
+
+![Average precision per class](reports/figures/per_class.png)
 
 ## The published split hides the problem
 
@@ -72,7 +85,24 @@ lucky epoch.
 
 ## Tracking and counting
 
-«TRACKING»
+Every animal keeps a number while it is visible, and the number of confirmed tracks is the count. The tracker is
+written from scratch in [`tracker.py`](src/aquavision/tracker.py): a Kalman filter predicts where each animal should
+be, the Hungarian algorithm assigns the detections. All settings were searched on the validation videos.
+
+| Tracker | HOTA | IDF1 | MOTA | Identity switches |
+|---|---:|---:|---:|---:|
+| One stage (SORT): confident detections only | 0.37 | 0.42 | 0.32 | 40 |
+| **Two stages (ByteTrack)**: weak detections get a second chance | 0.39 | 0.46 | 0.36 | 39 |
+| Two stages, default settings (used by the service) | 0.39 | 0.47 | 0.34 | 22 |
+| For comparison: ByteTrack of Ultralytics, default settings | 0.37 | 0.44 | 0.31 | 21 |
+
+The second chance helps: a fish that fades in murky water keeps its number. Searching 54 settings on the validation
+videos did not pay off on the test videos, so the service keeps the defaults. The comparison with another
+implementation is there to catch mistakes in this one.
+
+**Counting is the weak spot.** The tuned tracker reports 60 animals where the annotations have 84, and is off by 3.4 animals
+per video on average. Small fish in a shoal are missed (32 of 53) and a few fish are counted twice (10 instead of 6).
+Tracking cannot repair what the detector does not see.
 
 ## Running it
 
