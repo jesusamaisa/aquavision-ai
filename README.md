@@ -101,7 +101,7 @@ videos did not pay off on the test videos, so the service keeps the defaults. Th
 implementation is there to catch mistakes in this one.
 
 **Counting is the weak spot.** The tuned tracker reports 60 animals where the annotations have 84, and is off by 3.4 animals
-per video on average. Small fish in a shoal are missed (32 of 53) and a few fish are counted twice (10 instead of 6).
+per video on average. Many small fish in a shoal are missed (32 reported, 53 there), while too many large fish are reported (10 instead of 6).
 Tracking cannot repair what the detector does not see.
 
 ## Running it
