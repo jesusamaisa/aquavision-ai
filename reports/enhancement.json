@@ -17,7 +17,7 @@
     }
   },
   "gray_world": {
-    "cpu_ms": 2.1744,
+    "cpu_ms": 2.5236,
     "test_time_only": {
       "map50": 0.3478,
       "map50_95": 0.1918,
@@ -34,7 +34,7 @@
     }
   },
   "white_balance": {
-    "cpu_ms": 2.6881,
+    "cpu_ms": 2.1264,
     "test_time_only": {
       "map50": 0.4049,
       "map50_95": 0.2193,
@@ -51,7 +51,7 @@
     }
   },
   "clahe": {
-    "cpu_ms": 11.2361,
+    "cpu_ms": 8.8595,
     "test_time_only": {
       "map50": 0.292,
       "map50_95": 0.1439,
@@ -68,7 +68,7 @@
     }
   },
   "gamma": {
-    "cpu_ms": 1.6718,
+    "cpu_ms": 0.9185,
     "test_time_only": {
       "map50": 0.4612,
       "map50_95": 0.2426,
@@ -85,7 +85,7 @@
     }
   },
   "retinex": {
-    "cpu_ms": 90.2212,
+    "cpu_ms": 59.6179,
     "test_time_only": {
       "map50": 0.1745,
       "map50_95": 0.0951,
@@ -102,7 +102,7 @@
     }
   },
   "funie_gan": {
-    "cpu_ms": 536.9141,
+    "cpu_ms": 329.4338,
     "test_time_only": {
       "map50": 0.0042,
       "map50_95": 0.0013,
