@@ -1,0 +1,102 @@
+{
+  "model": "yolo11n",
+  "one_stage": {
+    "config": {
+      "high_threshold": 0.4,
+      "low_threshold": 0.1,
+      "new_track_threshold": 0.5,
+      "match_iou": 0.2,
+      "second_match_iou": 0.5,
+      "max_lost_frames": 15,
+      "min_hits": 2,
+      "two_stage": false
+    },
+    "val_hota": 0.4063,
+    "test": {
+      "hota": 0.3658,
+      "det_a": 0.2737,
+      "ass_a": 0.4946,
+      "mota": 0.322,
+      "idf1": 0.4229,
+      "id_switches": 40,
+      "fragments": 80
+    },
+    "counted": {
+      "fish": 12,
+      "crab": 5,
+      "shrimp": 3,
+      "starfish": 11,
+      "small_fish": 36,
+      "jellyfish": 5
+    },
+    "count_error_per_video": 4.1176,
+    "test_with_default_settings": {
+      "hota": 0.3453,
+      "det_a": 0.2354,
+      "ass_a": 0.5112,
+      "mota": 0.2804,
+      "idf1": 0.4037,
+      "id_switches": 22,
+      "fragments": 90
+    }
+  },
+  "two_stage": {
+    "config": {
+      "high_threshold": 0.4,
+      "low_threshold": 0.1,
+      "new_track_threshold": 0.5,
+      "match_iou": 0.1,
+      "second_match_iou": 0.5,
+      "max_lost_frames": 30,
+      "min_hits": 3,
+      "two_stage": true
+    },
+    "val_hota": 0.4237,
+    "test": {
+      "hota": 0.388,
+      "det_a": 0.3095,
+      "ass_a": 0.4933,
+      "mota": 0.3598,
+      "idf1": 0.4557,
+      "id_switches": 39,
+      "fragments": 52
+    },
+    "counted": {
+      "fish": 10,
+      "crab": 3,
+      "shrimp": 2,
+      "starfish": 10,
+      "small_fish": 32,
+      "jellyfish": 3
+    },
+    "count_error_per_video": 3.4118,
+    "test_with_default_settings": {
+      "hota": 0.3945,
+      "det_a": 0.29,
+      "ass_a": 0.5416,
+      "mota": 0.3394,
+      "idf1": 0.4717,
+      "id_switches": 22,
+      "fragments": 48
+    }
+  },
+  "ultralytics_bytetrack": {
+    "test_with_default_settings": {
+      "hota": 0.3749,
+      "det_a": 0.27,
+      "ass_a": 0.5296,
+      "mota": 0.3147,
+      "idf1": 0.4445,
+      "id_switches": 21,
+      "fragments": 57
+    }
+  },
+  "annotated": {
+    "fish": 6,
+    "crab": 11,
+    "shrimp": 1,
+    "starfish": 10,
+    "small_fish": 53,
+    "jellyfish": 3
+  }
+}
