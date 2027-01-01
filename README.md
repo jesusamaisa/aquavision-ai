@@ -148,6 +148,32 @@ front of the finished detector, and with a detector trained on enhanced images.
 
 The service therefore detects on the original picture. “View as” on the demo page only changes what you see.
 
+## Tracking and counting
+
+Every animal keeps a number while it is visible, and the number of confirmed tracks is the count. The tracker is
+written from scratch in [`tracker.py`](src/aquavision/tracker.py):
+
+1. A **Kalman filter** predicts where each animal should be in the next frame.
+2. Confident detections are assigned to the predictions with the **Hungarian algorithm**.
+3. Animals without a partner get a **second chance with weak detections**, the idea of ByteTrack. A fish in murky water
+   is often still detected, only with less confidence.
+4. A new animal is counted after two hits, and a lost one is remembered for 30 frames (two seconds). Its class is
+   decided by a vote over all frames.
+
+| Tracker | HOTA | IDF1 | MOTA | Identity switches |
+|---|---:|---:|---:|---:|
+| One stage (SORT): confident detections only | 0.37 | 0.42 | 0.32 | 40 |
+| **Two stages (ByteTrack)** | 0.39 | 0.46 | 0.36 | 39 |
+| Two stages, default settings (used by the service) | 0.39 | 0.47 | 0.34 | 22 |
+| For comparison: ByteTrack of Ultralytics, default settings | 0.37 | 0.44 | 0.31 | 21 |
+
+The second chance helps. Searching 81 settings on the validation videos did not pay off on the test videos, so the
+service keeps the defaults. The comparison with another implementation is there to catch mistakes in this one.
+
+**Counting is the weak spot.** The tuned tracker reports 60 animals where the annotations have 84, and is off by 3.4
+animals per video on average. Many small fish in a shoal are missed (32 reported, 53 there), while too many large fish
+are reported (10 instead of 6). Tracking cannot repair what the detector does not see.
+
 ## Limits
 
 - **One place, one camera.** All videos come from the same spot in the Limfjord. Another harbour would need new data.
