@@ -3,15 +3,27 @@
 **Finds fish, crabs, shrimps, starfish and jellyfish in underwater video, follows every animal and counts it once.
 Judged on recording sessions that the model has never seen.**
 
-![Python](https://img.shields.io/badge/python-3.12-blue) ![YOLO](https://img.shields.io/badge/detector-YOLO11n-5b6b73) ![ONNX Runtime](https://img.shields.io/badge/ONNX%20Runtime-serving-005ced) ![License](https://img.shields.io/badge/license-AGPL--3.0-green)
+![Python](https://img.shields.io/badge/python-3.12-blue) ![YOLO](https://img.shields.io/badge/detector-YOLO11n-5b6b73) ![ONNX Runtime](https://img.shields.io/badge/ONNX%20Runtime-serving-005ced) ![FastAPI](https://img.shields.io/badge/FastAPI-service-009688) ![License](https://img.shields.io/badge/license-AGPL--3.0-green)
 
-A camera on the sea bed of a Danish strait, murky water, small animals. The project goes from the raw recordings to a
+A camera on the sea bed of a Danish strait, murky water, small animals. This project goes from the raw recordings to a
 service that runs without a graphics card, and answers two questions on the way: how good is such a detector really,
 and does enhancing the image help it?
 
 ![The demo page with the animals found in a video](docs/screenshot.jpg)
 
-## What came out of it
+## What it does
+
+An underwater camera records for hours, and somebody has to watch all of it. This program watches the recordings and
+answers: which animals passed, when, and how many were there?
+
+- **Image:** boxes, classes and confidences for a photo, with a slider for the confidence.
+- **Video:** every animal gets a number that it keeps while it is visible. The result is a count per class, a timeline
+  of who was visible when, and a download as CSV or JSON.
+- **Enhancement:** six classical and one learned method to make underwater pictures clearer, and a measurement of what
+  they do to the detector.
+- **Service:** HTTP API, demo page, background jobs, a database, metrics, Docker image. About 11 MB of model, no PyTorch.
+
+## Results
 
 Measured on 17 test videos from six recording sessions that were not used for training or for any choice.
 
@@ -19,14 +31,39 @@ Measured on 17 test videos from six recording sessions that were not used for tr
 |---|---:|
 | Detection, mAP50 / mAP50-95 of the served model | 0.48 / 0.26 <br/><sub>mAP50 95% interval 0.33 to 0.63</sub> |
 | The same model, if frames are split at random as in the original data set | 0.88 <br/><sub>looks great, means nothing</sub> |
+| At the confidence the service uses: precision / recall / F1 | 0.80 / 0.45 / 0.57 |
 | Tracking, HOTA / IDF1 / MOTA | 0.39 / 0.46 / 0.36 |
 | Animals counted / really there | 60 / 84 |
-| Time per frame on a laptop processor, 384 × 640 pixels | «MS» |
-| Model file | 10.6 MB, no PyTorch needed |
+| Model file | 10.6 MB |
 
-Starfish and fish are found reliably, crabs and shrimps hardly at all: they have the colour of the sea bed.
+In short: what it reports is mostly right, but it overlooks a lot. Starfish and large fish are found reliably, crabs
+and shrimps hardly at all.
 
-![Average precision per class](reports/figures/per_class.png)
+## The recordings
+
+[BrackishMOT](https://www.vap.aau.dk/brackishmot) by Aalborg University: 98 short videos from a fixed camera in the
+Limfjord, 15 frames per second, with a box and an identity for every animal. It is one of the few underwater
+data sets in which animals can be counted and not only detected.
+
+| | Training | Validation | Test |
+|---|---:|---:|---:|
+| Recording sessions | 22 | 4 | 6 |
+| Videos | 65 | 16 | 17 |
+| Frames | 11,018 | 2,677 | 2,923 |
+| Small fish | 341 | 46 | 53 |
+| Crabs | 72 | 7 | 11 |
+| Starfish | 37 | 6 | 10 |
+| Fish | 23 | 5 | 6 |
+| Jellyfish | 9 | 1 | 3 |
+| Shrimps | 4 | 3 | 1 |
+| Brightness (gray value 0 to 255), median | 115 | 126 | 109 |
+
+What the numbers say before any training ([`explore.py`](src/aquavision/explore.py)):
+
+- **Classes are very uneven.** There are 341 small fish and 4 shrimps to learn from.
+- **Animals are tiny.** In the picture that the network sees, half of the crabs are smaller than 23 × 23 pixels.
+- **One shrimp and three jellyfish** are in the test videos. Their scores describe these animals, not a class. The
+  comparison of methods therefore also uses a score over the four common classes.
 
 ## The published split hides the problem
 
@@ -42,145 +79,20 @@ recording times by numbers; they were recovered by matching the boxes with the o
 
 ![Two nearly identical frames from both sides of the official split, and the effect on the score](reports/figures/leakage.png)
 
-Same model, same test frames: **0.89 mAP50 if training may use other frames of the test videos, 0.45 if it may not.** The
-first number looks better and says nothing about a new dive.
-
-| | Sessions | Videos | Frames | Animals |
-|---|---:|---:|---:|---:|
-| Training | 22 | 65 | 11,018 | 486 |
-| Validation | 4 | 16 | 2,677 | 68 |
-| Test | 6 | 17 | 2,923 | 84 |
-
-## Does image enhancement help? Not here
-
-Underwater pictures look green and flat, and enhancement makes them nicer for people. Six methods were tested twice: in
-front of the finished detector, and with a detector trained on enhanced images.
-
-![The same frame after every method](reports/figures/enhancement_examples.png)
-
-![Accuracy of every method](reports/figures/enhancement.png)
-
-- **None of them beats the plain image.** The best ones end up inside the range that three random seeds of the same
-  model cover.
-- **Enhancing only at test time usually hurts**, because the detector has never seen such colours. With FUnIE-GAN it
-  finds next to nothing.
-- **Validation alone would have been misleading.** Retinex had the best validation score of all methods
-  (mAP50 0.46 against 0.39 without enhancement) and one of the worst test scores. Four validation sessions are too
-  few to pick a winner from small differences.
-
-## Bigger models did not help either
-
-| Model | Input | mAP50 validation | mAP50 test | Test, 95% interval |
-|---|---:|---:|---:|---:|
-| **YOLO11n**, three seeds | 640 | 0.39 / 0.44 / 0.35 | 0.48 / 0.45 / 0.42 | 0.33 to 0.63 (first seed) |
-| YOLO11n | 960 | 0.46 | 0.46 | 0.31 to 0.54 |
-| YOLO11s, 3.6 times the parameters | 640 | 0.38 | 0.44 | 0.29 to 0.52 |
-| YOLO26n | 640 | 0.45 | 0.45 | 0.31 to 0.56 |
-| YOLOv8s | 640 | 0.36 | 0.37 | 0.26 to 0.51 |
-
-Changing only the random seed moves the score by up to 0.1, as much as changing the model. The small YOLO11n with
-640 pixels is served because nothing beats it clearly and it is the cheapest. More sessions would help more than more
-parameters. Training runs for a fixed 15 epochs and the last checkpoint is used, so no result profits from picking a
-lucky epoch.
-
-## Tracking and counting
-
-Every animal keeps a number while it is visible, and the number of confirmed tracks is the count. The tracker is
-written from scratch in [`tracker.py`](src/aquavision/tracker.py): a Kalman filter predicts where each animal should
-be, the Hungarian algorithm assigns the detections. All settings were searched on the validation videos.
-
-| Tracker | HOTA | IDF1 | MOTA | Identity switches |
-|---|---:|---:|---:|---:|
-| One stage (SORT): confident detections only | 0.37 | 0.42 | 0.32 | 40 |
-| **Two stages (ByteTrack)**: weak detections get a second chance | 0.39 | 0.46 | 0.36 | 39 |
-| Two stages, default settings (used by the service) | 0.39 | 0.47 | 0.34 | 22 |
-| For comparison: ByteTrack of Ultralytics, default settings | 0.37 | 0.44 | 0.31 | 21 |
-
-The second chance helps: a fish that fades in murky water keeps its number. Searching 54 settings on the validation
-videos did not pay off on the test videos, so the service keeps the defaults. The comparison with another
-implementation is there to catch mistakes in this one.
-
-**Counting is the weak spot.** The tuned tracker reports 60 animals where the annotations have 84, and is off by 3.4 animals
-per video on average. Many small fish in a shoal are missed (32 reported, 53 there), while too many large fish are reported (10 instead of 6).
-Tracking cannot repair what the detector does not see.
-
-## Running it
-
-```bash
-docker compose up --build        # http://127.0.0.1:8000
-```
-
-or without Docker, with [uv](https://docs.astral.sh/uv/):
-
-```bash
-uv sync --no-dev                 # without PyTorch and Ultralytics
-uv run --no-dev uvicorn --factory aquavision.api:create_app
-```
-
-```bash
-curl -F file=@src/aquavision/static/samples/frame.jpg http://127.0.0.1:8000/api/v1/detect
-```
-
-| Endpoint | |
-|---|---|
-| `POST /api/v1/detect` | Boxes, classes and confidences for a JPEG or PNG |
-| `POST /api/v1/videos` | Queues a video and returns a job number |
-| `GET /api/v1/jobs/{id}` | Progress, then the tracks and the number of animals per class |
-| `GET /api/v1/statistics` | Animals counted over all videos |
-| `POST /api/v1/enhance` | The image after one of the enhancement methods |
-| `GET /api/v1/model`, `/api/v1/health`, `/metrics` | Model details, health check, Prometheus |
-
-«RUNTIME»
-
-**Monitoring.** `docker compose --profile monitoring up` adds Prometheus and Grafana (port 3000). Nobody labels images in
-production, so accuracy cannot be watched. An alarm goes off when the images become darker or brighter than nearly
-all training images.
-
-## How it works
-
-```mermaid
-flowchart LR
-    V[Video] --> F[Frame<br/>at most 960 px wide]
-    F --> D[YOLO11n<br/>ONNX Runtime]
-    D --> K[Kalman filter<br/>where should it be?]
-    K --> A1[Match confident<br/>detections]
-    A1 --> A2[Second chance with<br/>weak detections]
-    A2 --> C[One number per animal<br/>class by majority]
-    C --> DB[(SQLite)]
-    DB --> P[Demo page and API]
-```
-
-| Written here | Taken from a library |
-|---|---|
-| Session split, enhancement methods, decoding of the network output, Kalman filter, both tracker variants, job queue, confidence intervals | Network architecture and training loop (Ultralytics), FUnIE-GAN weights, mAP (pycocotools), HOTA, IDF1 and MOTA (TrackEval) |
-
-## Reproduce the results
-
-Needs a graphics card with 6 GB. All trainings together take about five and a half hours.
-
-```bash
-uv sync --extra train
-uv run --extra train aquavision download       # 1 GB
-uv run --extra train aquavision prepare        # one image folder per enhancement method
-uv run --extra train aquavision train-all --parallel 1
-uv run --extra train aquavision report-models
-uv run --extra train aquavision export yolo11n
-uv run --extra train aquavision report-serving yolo11n
-uv run --extra train aquavision figures
-uv run --extra train pytest
-```
-
-[`configs/split.json`](configs/split.json) holds the session of every video; `aquavision split` creates it again.
+Same model, same test frames: **0.89 mAP50 if training may use other frames of the test videos, 0.45 if it may not**
+(mean of two and three training runs). The first number looks better and says nothing about a new dive. Everything else
+on this page uses the harder, honest split.
 
 ## Limits
 
 - **One place, one camera.** All videos come from the same spot in the Limfjord. Another harbour would need new data.
-- **Few test animals.** 84 animals in 6 sessions, of which one is a shrimp and three are jellyfish. Their class scores
-  are anecdotes. The intervals resample sessions and are wide for this reason.
-- **Crabs and shrimps are mostly missed.** They look like the sea bed and need more training material.
+- **Few test animals.** 84 animals in 6 sessions. The intervals resample sessions and are wide for this reason.
+- **Crabs and shrimps are mostly missed.** Shrimps need more training material. For crabs, a closer look at image parts
+  in full resolution is the next thing to try.
 - **Sessions are a rule of thumb.** Nine videos have no recording time and were placed by the similarity of the
   sea bed, which is right for 90% of the videos with a known time.
-- **One worker.** Videos are processed one after the other in the API process, and there is no login.
+- **An animal that leaves and comes back is counted twice.** Nothing in the picture tells two small fish apart.
+- **One worker, no login.** The service is meant for one machine and a trusted network.
 
 ## Licences
 
@@ -190,3 +102,6 @@ come from it.
 
 > M. Pedersen et al. *BrackishMOT: The Brackish Multi-Object Tracking Dataset.* SCIA 2023.
 > M. Pedersen et al. *Detection of Marine Animals in a New Underwater Dataset with Varying Visibility.* CVPR Workshops 2019.
+> M. J. Islam et al. *Fast Underwater Image Enhancement for Improved Visual Perception.* IEEE RA-L 2020 (FUnIE-GAN).
+> M. Yang, A. Sowmya. *An Underwater Color Image Quality Evaluation Metric.* IEEE TIP 2015 (UCIQE).
+> Y. Zhang et al. *ByteTrack: Multi-Object Tracking by Associating Every Detection Box.* ECCV 2022.
