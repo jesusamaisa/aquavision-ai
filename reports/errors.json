@@ -1,0 +1,125 @@
+{
+  "model": "yolo11n",
+  "confidence": 0.25,
+  "total": {
+    "precision": 0.798,
+    "recall": 0.4466,
+    "f1": 0.5727,
+    "animals": {
+      "found": 636,
+      "wrong class": 31,
+      "poor box": 82,
+      "missed": 675
+    },
+    "false_alarms": {
+      "wrong class": 32,
+      "poor box": 50,
+      "duplicate": 29,
+      "nothing there": 50
+    }
+  },
+  "classes": {
+    "fish": {
+      "precision": 0.6176,
+      "recall": 0.7326,
+      "f1": 0.6702,
+      "animals": {
+        "found": 63,
+        "wrong class": 0,
+        "poor box": 5,
+        "missed": 18
+      },
+      "false_alarms": {
+        "wrong class": 4,
+        "poor box": 9,
+        "duplicate": 5,
+        "nothing there": 21
+      }
+    },
+    "crab": {
+      "precision": 0.625,
+      "recall": 0.137,
+      "f1": 0.2247,
+      "animals": {
+        "found": 40,
+        "wrong class": 0,
+        "poor box": 1,
+        "missed": 251
+      },
+      "false_alarms": {
+        "wrong class": 2,
+        "poor box": 1,
+        "duplicate": 0,
+        "nothing there": 21
+      }
+    },
+    "shrimp": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "animals": {
+        "found": 0,
+        "wrong class": 13,
+        "poor box": 0,
+        "missed": 2
+      },
+      "false_alarms": {
+        "wrong class": 11,
+        "poor box": 0,
+        "duplicate": 0,
+        "nothing there": 3
+      }
+    },
+    "starfish": {
+      "precision": 0.9956,
+      "recall": 0.6726,
+      "f1": 0.8028,
+      "animals": {
+        "found": 228,
+        "wrong class": 0,
+        "poor box": 1,
+        "missed": 110
+      },
+      "false_alarms": {
+        "wrong class": 0,
+        "poor box": 1,
+        "duplicate": 0,
+        "nothing there": 0
+      }
+    },
+    "small_fish": {
+      "precision": 0.7849,
+      "recall": 0.4371,
+      "f1": 0.5615,
+      "animals": {
+        "found": 292,
+        "wrong class": 18,
+        "poor box": 75,
+        "missed": 283
+      },
+      "false_alarms": {
+        "wrong class": 13,
+        "poor box": 39,
+        "duplicate": 24,
+        "nothing there": 4
+      }
+    },
+    "jellyfish": {
+      "precision": 0.8125,
+      "recall": 0.5417,
+      "f1": 0.65,
+      "animals": {
+        "found": 13,
+        "wrong class": 0,
+        "poor box": 0,
+        "missed": 11
+      },
+      "false_alarms": {
+        "wrong class": 2,
+        "poor box": 0,
+        "duplicate": 0,
+        "nothing there": 1
+      }
+    }
+  }
+}
