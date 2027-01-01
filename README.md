@@ -227,8 +227,8 @@ open in the background, from the decoded picture to the final boxes:
 |---|---:|---:|---:|---:|---:|
 | Milliseconds | 118 | 73 | **52** | 125 | 271 |
 
-More threads are not faster: this processor has four fast cores, and the slow ones hold them up. The service therefore
-uses four threads, which is enough for about 19 pictures per second; the recordings have 15. A version with 8-bit
+More threads were not faster: this processor has four fast cores, and the slower ones also work for the other programs.
+The service therefore uses four threads, which is enough for about 19 pictures per second; the recordings have 15. A version with 8-bit
 numbers is 6 MB smaller, but it loses 0.03 mAP50 and was not clearly faster, so it is not used.
 
 **Monitoring.** Nobody labels images in production, so accuracy cannot be watched. The service records brightness and
