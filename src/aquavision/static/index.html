@@ -42,6 +42,7 @@ th,td{text-align:left;padding:8px 0;border-bottom:1px solid var(--line);font-wei
 th{color:var(--muted);font-size:.85rem}
 td:not(:first-child),th:not(:first-child){text-align:right}
 .key{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:9px;vertical-align:-1px}
+.save{margin:14px 0 0;font-size:.92rem}
 .note{color:var(--muted);font-size:.87rem;margin:12px 0 0}
 .status{min-height:1.5em;margin:10px 0;color:var(--muted)}
 .status.bad{color:var(--bad)}
@@ -91,7 +92,9 @@ a{color:var(--ink)}
         <div class="stage"><p id="video-empty">Every animal gets a number that it keeps while it is visible, so each one is counted once.</p><video id="player" controls muted playsinline hidden></video><canvas class="over" id="video-canvas" hidden></canvas></div>
         <div id="timeline-box" hidden><h2 style="margin-top:22px">When each animal was visible</h2><svg id="timeline" role="img" aria-label="Timeline of tracked animals; the table lists the totals"></svg></div>
       </div>
-      <aside><h2>Animals counted</h2><table><thead><tr><th>Class</th><th>Count</th></tr></thead><tbody id="video-counts"></tbody></table></aside>
+      <aside><h2>Animals counted</h2><table><thead><tr><th>Class</th><th>Count</th></tr></thead><tbody id="video-counts"></tbody></table>
+      <p class="save" id="video-save" hidden>Save the tracks as <a id="save-csv" download>CSV</a> or <a id="save-json" download>JSON</a></p>
+      <p class="note" id="video-speed"></p></aside>
     </div>
   </section>
   <section id="totals" role="tabpanel" aria-labelledby="tab-totals" hidden>
@@ -208,7 +211,7 @@ let tracked = null, ticket = 0;
 async function openVideo(file) {
   const mine = ++ticket, player = $("player"), bar = $("video-progress");
   tracked = null; $("timeline-box").hidden = true; $("video-counts").replaceChildren();
-  $("video-canvas").hidden = true; $("video-empty").hidden = true;
+  $("video-canvas").hidden = true; $("video-empty").hidden = true; $("video-save").hidden = true; $("video-speed").textContent = "";
   if (player.src) URL.revokeObjectURL(player.src);
   player.src = URL.createObjectURL(file); player.hidden = false;
   bar.hidden = false; bar.value = 0; say("video-status", "Uploading…");
@@ -224,6 +227,9 @@ async function openVideo(file) {
     if (mine !== ticket) return;
     if (job.status === "failed") throw new Error(job.error);
     showVideo(job.result);
+    $("save-csv").href = `/api/v1/jobs/${job.id}/tracks.csv`;
+    $("save-json").href = `/api/v1/jobs/${job.id}`; $("save-json").download = `tracks-${job.id.slice(0, 8)}.json`;
+    $("video-save").hidden = false;
   } catch (error) { if (mine === ticket) say("video-status", error.message, true); }
   finally { if (mine === ticket) bar.hidden = true; }
 }
@@ -233,6 +239,7 @@ function showVideo(result) {
   const total = result.tracks.length;
   say("video-status", `${total} ${total === 1 ? "animal" : "animals"} in ${(result.frame_count / result.fps).toFixed(1)} seconds. Press play to follow them.`);
   countRows($("video-counts"), result.counts);
+  if (result.frames_per_second) $("video-speed").textContent = `Processed at ${result.frames_per_second} frames per second; the video has ${Math.round(result.fps)}.`;
   const canvas = $("video-canvas");
   canvas.width = result.width; canvas.height = result.height; canvas.hidden = false;
   drawTimeline(result); paintVideo();
