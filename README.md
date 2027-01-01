@@ -11,6 +11,13 @@ and does enhancing the image help it?
 
 ![The demo page with the animals found in a video](docs/screenshot.jpg)
 
+**Contents:** [What it does](#what-it-does) · [Results](#results) · [The recordings](#the-recordings) ·
+[The published split hides the problem](#the-published-split-hides-the-problem) · [The detector](#the-detector) ·
+[Where it fails](#where-it-fails) · [Image enhancement](#does-image-enhancement-help-not-here) ·
+[Tracking and counting](#tracking-and-counting) · [The service](#the-service) · [Running it](#running-it) ·
+[Reproducing the results](#reproducing-the-results) · [Project layout](#project-layout) ·
+[Design decisions](#design-decisions) · [Limits](#limits)
+
 ## What it does
 
 An underwater camera records for hours, and somebody has to watch all of it. This program watches the recordings and
@@ -279,6 +286,48 @@ uv run --extra train pytest
 
 [`configs/split.json`](configs/split.json) holds the session of every video; `aquavision split` creates it again. Every
 number on this page comes from a file in [`reports/`](reports).
+
+## Project layout
+
+```text
+configs/split.json        session and part of every video
+models/detector.onnx      the served model
+monitoring/               Prometheus rules, Grafana dashboard
+reports/                  all measurements as JSON, and the figures
+src/aquavision/
+  download.py dataset.py  fetch the recordings, write training images and labels
+  split.py                recover recording times, build sessions, assign them to parts
+  explore.py              animals, box sizes and light
+  enhance.py funie.py     enhancement methods
+  quality.py              picture quality without a reference
+  experiments.py train.py the 15 trainings
+  evaluate.py errors.py   mAP with intervals over sessions, kinds of mistakes
+  tracker.py              Kalman filter and two-stage matching
+  tracking_eval.py        HOTA, IDF1, MOTA and counting
+  export.py detector.py   ONNX and INT8 export, decoding of the network output
+  video.py jobs.py        pipeline for a file, job queue and database
+  api.py monitoring.py    HTTP service and metrics
+  static/                 demo page and two samples
+tests/
+```
+
+| Written here | Taken from a library |
+|---|---|
+| Session split, enhancement methods, decoding of the network output, Kalman filter, both tracker variants, job queue, confidence intervals, error analysis | Network architecture and training loop (Ultralytics), FUnIE-GAN weights, mAP (pycocotools), HOTA, IDF1 and MOTA (TrackEval) |
+
+## Design decisions
+
+- **ONNX Runtime instead of PyTorch in the service.** The image stays small and starts fast, and training packages with
+  their own licences and updates stay out of production.
+- **SQLite and one worker thread instead of PostgreSQL, Redis and Celery.** One video already keeps the processor busy,
+  so a second worker would only make both slower. The store is one class and can be replaced when there are more
+  machines than one.
+- **Input of 384 × 640 pixels instead of a square.** The videos are 16:9; a square would spend 40% of the work on gray
+  padding.
+- **The same preparation in training and service.** Pictures are reduced to 960 pixels before anything else happens,
+  because filters such as CLAHE give other results at other sizes.
+- **A page without a build step.** Three views and a canvas do not need a framework.
+- **No litter detection.** The recordings show animals only. A model for litter needs a data set of its own.
 
 ## Limits
 
