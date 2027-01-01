@@ -32,6 +32,14 @@ def split() -> None:
 
 
 @app.command()
+def explore() -> None:
+    """Describe the recordings: animals, box sizes and light per part."""
+    from aquavision.reports import dataset_report
+
+    dataset_report()
+
+
+@app.command()
 def prepare() -> None:
     """Write the training images of every enhancement variant."""
     from aquavision.experiments import build_datasets
@@ -69,10 +77,11 @@ def export_funie() -> None:
 @app.command()
 def report_models() -> None:
     """Score every trained model and compare the enhancement methods."""
-    from aquavision.reports import detection_report, enhancement_report
+    from aquavision.reports import detection_report, enhancement_report, quality_report
 
     detection_report()
     enhancement_report()
+    quality_report()
 
 
 @app.command()
@@ -91,9 +100,10 @@ def export(name: str, serve: bool = True) -> None:
 
 @app.command()
 def report_serving(name: str) -> None:
-    """Measure tracking quality, speed and accuracy of an exported model."""
-    from aquavision.reports import runtime_report, tracking_report
+    """Measure mistakes, speed and tracking quality of an exported model."""
+    from aquavision.reports import error_report, runtime_report, tracking_report
 
+    error_report(name)
     runtime_report([name, f"{name}_int8"])
     tracking_report(name)
 
