@@ -41,6 +41,7 @@ Measured on 17 test videos from six recording sessions that were not used for tr
 | At the confidence the service uses: precision / recall / F1 | 0.80 / 0.45 / 0.57 |
 | Tracking, HOTA / IDF1 / MOTA | 0.39 / 0.46 / 0.36 |
 | Animals counted / really there | 60 / 84 |
+| Time per frame on a laptop processor, 384 × 640 pixels | about 50 ms |
 | Model file | 10.6 MB |
 
 In short: what it reports is mostly right, but it overlooks a lot. Starfish and large fish are found reliably, crabs
@@ -218,6 +219,17 @@ curl -F file=@src/aquavision/static/samples/frame.jpg http://127.0.0.1:8000/api/
 **Uploads are not trusted.** Size and number of pixels are limited before anything is unpacked, the file name of the
 client is never used, and videos are deleted after processing. If too many videos are waiting, the service answers 503
 with a time to try again.
+
+**Speed.** Median time for one image on an Intel Core i5-13500H, without a graphics card and with the usual programs
+open in the background, from the decoded picture to the final boxes:
+
+| Processor threads | 1 | 2 | 4 | 8 | 16 |
+|---|---:|---:|---:|---:|---:|
+| Milliseconds | 118 | 73 | **52** | 125 | 271 |
+
+More threads are not faster: this processor has four fast cores, and the slow ones hold them up. The service therefore
+uses four threads, which is enough for about 19 pictures per second; the recordings have 15. A version with 8-bit
+numbers is 6 MB smaller, but it loses 0.03 mAP50 and was not clearly faster, so it is not used.
 
 **Monitoring.** Nobody labels images in production, so accuracy cannot be watched. The service records brightness and
 contrast of the incoming images instead, and an alarm goes off when they become darker or brighter than nearly all
