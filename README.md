@@ -174,6 +174,59 @@ service keeps the defaults. The comparison with another implementation is there 
 animals per video on average. Many small fish in a shoal are missed (32 reported, 53 there), while too many large fish
 are reported (10 instead of 6). Tracking cannot repair what the detector does not see.
 
+## The service
+
+```mermaid
+flowchart LR
+    V[Video] --> F[Frame<br/>at most 960 px wide]
+    F --> D[YOLO11n<br/>ONNX Runtime]
+    D --> K[Kalman filter<br/>where should it be?]
+    K --> A1[Match confident<br/>detections]
+    A1 --> A2[Second chance with<br/>weak detections]
+    A2 --> C[One number per animal<br/>class by majority]
+    C --> DB[(SQLite)]
+    DB --> P[Demo page and API]
+    D -.-> M[Prometheus] -.-> G[Grafana]
+```
+
+| Endpoint | |
+|---|---|
+| `POST /api/v1/detect` | Boxes, classes and confidences for a JPEG or PNG |
+| `POST /api/v1/videos` | Queues a video and returns a job number |
+| `GET /api/v1/jobs/{id}` | Progress, then the tracks, the boxes per frame and the number of animals per class |
+| `GET /api/v1/jobs/{id}/tracks.csv` | One row per animal: number, class, first and last second |
+| `GET /api/v1/statistics` | Animals counted over all videos |
+| `POST /api/v1/enhance` | The image after one of the enhancement methods |
+| `GET /api/v1/model`, `/api/v1/health`, `/metrics` | Model details, health check, Prometheus |
+
+```bash
+curl -F file=@src/aquavision/static/samples/frame.jpg http://127.0.0.1:8000/api/v1/detect
+```
+
+```json
+{"width": 960, "height": 540, "inference_ms": 67.7, "counts": {"crab": 1, "fish": 1, "starfish": 1},
+ "objects": [{"class_name": "fish", "confidence": 0.696, "box": [0.3, 414.5, 113.8, 539.7]}, "…"]}
+```
+
+**Uploads are not trusted.** Size and number of pixels are limited before anything is unpacked, the file name of the
+client is never used, and videos are deleted after processing. If too many videos are waiting, the service answers 503
+with a time to try again.
+
+**Monitoring.** Nobody labels images in production, so accuracy cannot be watched. The service records brightness and
+contrast of the incoming images instead, and an alarm goes off when they become darker or brighter than nearly all
+training images: a dirty lens or a failing lamp shows up there first.
+
+Settings are environment variables:
+
+| Variable | Default | |
+|---|---|---|
+| `AQUAVISION_MODEL_PATH` | `models/detector.onnx` | The model to serve |
+| `AQUAVISION_ENHANCER` | `none` | Enhancement before detection |
+| `AQUAVISION_THREADS` | `4` | Processor threads for one image |
+| `AQUAVISION_MAX_IMAGE_MB`, `AQUAVISION_MAX_VIDEO_MB` | 20, 200 | Upload limits |
+| `AQUAVISION_MAX_VIDEO_FRAMES` | 3000 | Longest video |
+| `AQUAVISION_STORAGE_DIR` | `data/service` | Database and uploads |
+
 ## Limits
 
 - **One place, one camera.** All videos come from the same spot in the Limfjord. Another harbour would need new data.
