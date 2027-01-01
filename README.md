@@ -259,6 +259,27 @@ uv run ruff check .
 The tests cover the geometry of boxes and letterboxing, births, gaps and identities of tracks, the rule that no session
 is divided, the scores against hand-made examples, and the API with a real model, broken files and full queues.
 
+## Reproducing the results
+
+Needs a graphics card with 6 GB. All 15 trainings together take about five and a half hours.
+
+```bash
+uv sync --extra train
+uv run --extra train aquavision download        # 1 GB
+uv run --extra train aquavision explore         # reports/dataset.json
+uv run --extra train aquavision export-funie    # the pretrained enhancement network
+uv run --extra train aquavision prepare         # one image folder per enhancement method
+uv run --extra train aquavision train-all --parallel 1
+uv run --extra train aquavision report-models   # detection, enhancement, picture quality
+uv run --extra train aquavision export yolo11n
+uv run --extra train aquavision report-serving yolo11n   # mistakes, speed, tracking
+uv run --extra train aquavision figures
+uv run --extra train pytest
+```
+
+[`configs/split.json`](configs/split.json) holds the session of every video; `aquavision split` creates it again. Every
+number on this page comes from a file in [`reports/`](reports).
+
 ## Limits
 
 - **One place, one camera.** All videos come from the same spot in the Limfjord. Another harbour would need new data.
