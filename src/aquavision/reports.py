@@ -32,7 +32,8 @@ def save(name: str, data: dict) -> None:
         return int(value) if isinstance(value, np.integer) else value
 
     REPORTS.mkdir(exist_ok=True)
-    (REPORTS / f"{name}.json").write_text(json.dumps(tidy(data), indent=2) + "\n")
+    text = json.dumps(tidy(data), indent=2) + "\n"
+    (REPORTS / f"{name}.json").write_text(text, encoding="utf-8", newline="\n")
 
 
 def load(name: str) -> dict:
