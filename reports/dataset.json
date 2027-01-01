@@ -1,0 +1,144 @@
+{
+  "splits": {
+    "train": {
+      "sessions": 22,
+      "videos": 65,
+      "frames": 11018,
+      "animals": {
+        "fish": 23,
+        "crab": 72,
+        "shrimp": 4,
+        "starfish": 37,
+        "small_fish": 341,
+        "jellyfish": 9
+      },
+      "boxes": {
+        "fish": 2344,
+        "crab": 10226,
+        "shrimp": 364,
+        "starfish": 5724,
+        "small_fish": 16862,
+        "jellyfish": 433
+      },
+      "brightness": {
+        "p10": 103.8295,
+        "median": 115.3458,
+        "p90": 138.991
+      },
+      "contrast": {
+        "p10": 42.5425,
+        "median": 50.5104,
+        "p90": 60.4937
+      },
+      "sharpness": {
+        "p10": 195.7834,
+        "median": 236.5484,
+        "p90": 283.0416
+      }
+    },
+    "val": {
+      "sessions": 4,
+      "videos": 16,
+      "frames": 2677,
+      "animals": {
+        "fish": 5,
+        "crab": 7,
+        "shrimp": 3,
+        "starfish": 6,
+        "small_fish": 46,
+        "jellyfish": 1
+      },
+      "boxes": {
+        "fish": 545,
+        "crab": 982,
+        "shrimp": 107,
+        "starfish": 983,
+        "small_fish": 3629,
+        "jellyfish": 81
+      },
+      "brightness": {
+        "p10": 118.5686,
+        "median": 125.9973,
+        "p90": 147.5623
+      },
+      "contrast": {
+        "p10": 55.4101,
+        "median": 57.723,
+        "p90": 66.6421
+      },
+      "sharpness": {
+        "p10": 199.0779,
+        "median": 244.3159,
+        "p90": 345.884
+      }
+    },
+    "test": {
+      "sessions": 6,
+      "videos": 17,
+      "frames": 2923,
+      "animals": {
+        "fish": 6,
+        "crab": 11,
+        "shrimp": 1,
+        "starfish": 10,
+        "small_fish": 53,
+        "jellyfish": 3
+      },
+      "boxes": {
+        "fish": 432,
+        "crab": 1447,
+        "shrimp": 77,
+        "starfish": 1674,
+        "small_fish": 3331,
+        "jellyfish": 123
+      },
+      "brightness": {
+        "p10": 103.6089,
+        "median": 109.3393,
+        "p90": 117.8899
+      },
+      "contrast": {
+        "p10": 45.9818,
+        "median": 48.7362,
+        "p90": 54.0045
+      },
+      "sharpness": {
+        "p10": 204.2912,
+        "median": 238.1402,
+        "p90": 254.5154
+      }
+    }
+  },
+  "box_size": {
+    "fish": {
+      "p10": 32.0416,
+      "median": 58.5833,
+      "p90": 137.2751
+    },
+    "crab": {
+      "p10": 17.4356,
+      "median": 22.9167,
+      "p90": 32.6054
+    },
+    "shrimp": {
+      "p10": 16.8655,
+      "median": 28.5424,
+      "p90": 59.3869
+    },
+    "starfish": {
+      "p10": 25.2982,
+      "median": 33.928,
+      "p90": 45.6946
+    },
+    "small_fish": {
+      "p10": 17.4356,
+      "median": 32.6667,
+      "p90": 57.8273
+    },
+    "jellyfish": {
+      "p10": 15.2753,
+      "median": 23.2475,
+      "p90": 41.2472
+    }
+  }
+}
