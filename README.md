@@ -83,6 +83,27 @@ Same model, same test frames: **0.89 mAP50 if training may use other frames of t
 (mean of two and three training runs). The first number looks better and says nothing about a new dive. Everything else
 on this page uses the harder, honest split.
 
+## The detector
+
+A detector of the YOLO family, pretrained on everyday photos and trained on 2,227 frames (every fifth frame, because
+neighbours add training time but hardly any information). Every run uses the same recipe: 15 epochs, 640 pixels,
+batches of 16, the usual augmentation of Ultralytics, and **the last checkpoint instead of the best one**. The epoch
+with the best validation score mostly follows noise here, because the validation videos show one jellyfish and three
+shrimps, and those two classes are a third of the average.
+
+| Model | Input | mAP50 validation | mAP50 test | Test, 95% interval |
+|---|---:|---:|---:|---:|
+| **YOLO11n**, three seeds | 640 | 0.39 / 0.44 / 0.35 | 0.48 / 0.45 / 0.42 | 0.33 to 0.63 (first seed) |
+| YOLO11n | 960 | 0.46 | 0.46 | 0.31 to 0.54 |
+| YOLO11s, 3.6 times the parameters | 640 | 0.38 | 0.44 | 0.29 to 0.52 |
+| YOLO26n | 640 | 0.45 | 0.45 | 0.31 to 0.56 |
+| YOLOv8s | 640 | 0.36 | 0.37 | 0.26 to 0.51 |
+
+Changing only the random seed moves the score by up to 0.1, as much as changing the model. The small YOLO11n with
+640 pixels is served because nothing beats it clearly and it is the cheapest. **Without the three seeds, this table would
+have invited a wrong conclusion.** The intervals come from drawing whole sessions again and again
+([`evaluate.py`](src/aquavision/evaluate.py)), because frames of one session are not independent of each other.
+
 ## Limits
 
 - **One place, one camera.** All videos come from the same spot in the Limfjord. Another harbour would need new data.
