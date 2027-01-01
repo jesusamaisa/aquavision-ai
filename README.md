@@ -227,6 +227,38 @@ Settings are environment variables:
 | `AQUAVISION_MAX_VIDEO_FRAMES` | 3000 | Longest video |
 | `AQUAVISION_STORAGE_DIR` | `data/service` | Database and uploads |
 
+## Running it
+
+```bash
+docker compose up --build        # http://127.0.0.1:8000
+```
+
+With `docker compose --profile monitoring up`, Prometheus (port 9090) and Grafana (port 3000) start as well.
+
+Without Docker, with [uv](https://docs.astral.sh/uv/):
+
+```bash
+uv sync --no-dev                 # without PyTorch and Ultralytics
+uv run --no-dev uvicorn --factory aquavision.api:create_app
+```
+
+One video file from the command line:
+
+```bash
+uv run --no-dev aquavision track src/aquavision/static/samples/clip.webm --output tracks.json
+```
+
+Tests and style, also run by [GitHub Actions](.github/workflows/ci.yml) on every push:
+
+```bash
+uv sync
+uv run pytest
+uv run ruff check .
+```
+
+The tests cover the geometry of boxes and letterboxing, births, gaps and identities of tracks, the rule that no session
+is divided, the scores against hand-made examples, and the API with a real model, broken files and full queues.
+
 ## Limits
 
 - **One place, one camera.** All videos come from the same spot in the Limfjord. Another harbour would need new data.
