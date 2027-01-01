@@ -1,0 +1,30 @@
+{
+  "cpu": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+  "cores": 16,
+  "models": {
+    "yolo11n": {
+      "file_mb": 10.601,
+      "test": {
+        "map50": 0.4769,
+        "map50_95": 0.2588,
+        "map50_core": 0.5679,
+        "map50_95_core": 0.2894,
+        "recall": 0.3719
+      },
+      "cpu_ms_median": 142.3796,
+      "cpu_ms_p95": 187.2417
+    },
+    "yolo11n_int8": {
+      "file_mb": 4.4498,
+      "test": {
+        "map50": 0.4464,
+        "map50_95": 0.2337,
+        "map50_core": 0.5384,
+        "map50_95_core": 0.2645,
+        "recall": 0.3452
+      },
+      "cpu_ms_median": 155.1838,
+      "cpu_ms_p95": 215.3991
+    }
+  }
+}
