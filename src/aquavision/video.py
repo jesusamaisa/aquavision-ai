@@ -1,5 +1,6 @@
 """Detect, track and count animals in a video file."""
 
+import time
 from collections import Counter
 from collections.abc import Callable
 from pathlib import Path
@@ -30,6 +31,7 @@ def process_video(
         if expected > max_frames:
             raise InvalidVideo(f"the video has {expected} frames, the limit is {max_frames}")
         tracker, frames, size = Tracker(config), [], None
+        start = time.perf_counter()
         while True:
             ok, image = capture.read()
             if not ok:
@@ -55,6 +57,7 @@ def process_video(
         capture.release()
     if not frames:
         raise InvalidVideo("the video contains no frames")
+    elapsed = time.perf_counter() - start
     tracks = [
         {
             "track_id": t.track_id,
@@ -69,6 +72,7 @@ def process_video(
         "width": size[0],
         "height": size[1],
         "frame_count": len(frames),
+        "frames_per_second": round(len(frames) / elapsed, 1),
         "counts": dict(Counter(t["class_name"] for t in tracks).most_common()),
         "tracks": tracks,
         "frames": frames,
