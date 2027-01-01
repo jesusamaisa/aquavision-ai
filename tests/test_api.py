@@ -1,3 +1,4 @@
+import csv
 import struct
 import time
 import zlib
@@ -92,6 +93,12 @@ def test_video_is_tracked_and_counted(make_client, clip_bytes, tmp_path):
     assert sum(result["counts"].values()) == len(result["tracks"]) > 0
     known = {t["track_id"] for t in result["tracks"]}
     assert {o["track_id"] for frame in result["frames"] for o in frame} <= known
+    table = client.get(f"/api/v1/jobs/{job['id']}/tracks.csv")
+    assert table.headers["content-type"].startswith("text/csv")
+    rows = list(csv.DictReader(table.text.splitlines()))
+    assert [(int(r["track_id"]), r["class_name"]) for r in rows] == [
+        (t["track_id"], t["class_name"]) for t in result["tracks"]
+    ]
     totals = client.get("/api/v1/statistics").json()
     assert {c["class_name"]: c["animals"] for c in totals["classes"]} == result["counts"]
     assert not list(tmp_path.glob("uploads/*")), "uploads must be deleted after processing"
@@ -101,12 +108,15 @@ def test_bad_videos_fail_with_a_reason(make_client, clip_bytes):
     client = make_client(max_video_frames=10)
     broken = wait_for(client, upload(client, "/api/v1/videos", b"not a video").json()["id"])
     assert (broken["status"], broken["error"]) == ("failed", "the file is not a readable video")
+    assert client.get(f"/api/v1/jobs/{broken['id']}/tracks.csv").status_code == 409
     long = wait_for(client, upload(client, "/api/v1/videos", clip_bytes).json()["id"])
     assert long["error"] == "the video has 90 frames, the limit is 10"
 
 
 def test_unknown_job(make_client):
-    assert make_client().get("/api/v1/jobs/nope").status_code == 404
+    client = make_client()
+    assert client.get("/api/v1/jobs/nope").status_code == 404
+    assert client.get("/api/v1/jobs/nope/tracks.csv").status_code == 404
 
 
 def test_metrics_and_pages(make_client, frame_bytes):
